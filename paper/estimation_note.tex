@@ -14,6 +14,11 @@
 \renewcommand{\arraystretch}{1.12}
 \setlength{\abovecaptionskip}{4pt}
 \setlength{\belowcaptionskip}{6pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
@@ -33,23 +38,25 @@ produce every number: \url{https://github.com/lshangro-png/tail-risk-cn}, folder
 
 \begin{abstract}
 \noindent
-Portfolio decisions based on expected shortfall (ES) depend on how ES ranks portfolios, not on its level.
-Under an elliptical distribution the ratio of two portfolios' ES equals the ratio of their standard deviations,
-so a misspecified distribution can still estimate relative tail risk without bias. This note studies when that
-is true and how well three estimators of the ES ratio perform: the sample-covariance (``Gaussian'') plug-in,
-Tyler's distribution-free shape estimator, and historical simulation (HS). On the theory side we give the
-population result and its failure conditions (the ratio keeps its covariance form under a non-zero mean if
-and only if the two portfolios have the same Sharpe ratio), consistency of all three estimators, and their
-asymptotic distributions. The sample-covariance ratio has asymptotic variance $(1+\kappa)(1-\rho^2)$ under
-ellipticity, Tyler's has $\frac{d+2}{d}(1-\rho^2)$ for every elliptical law, so Tyler is more efficient
-exactly when the Student-$t$ degrees of freedom satisfy $\nu<d+4$. For $2<\nu<4$ the sample-covariance ratio
-converges at the slower rate $T^{-(1-2/\nu)}$ to a $(\nu/2)$-stable law. A simulation with six assets,
-seven distributions sharing one covariance matrix and 5{,}000 replications per cell confirms each prediction:
-the Gaussian plug-in's 3--9\% level bias disappears from the ratio, its advantage over HS is pure variance,
-Tyler halves the error at $t_4$, and the interquartile range of the sample-covariance ratio shrinks with slope
-$-0.332$ at $t_3$ against a predicted $-1/3$. The structure only helps when it holds: under a non-elliptical
-crash mixture with the same covariance, the sample-covariance ratio is biased by 9--59\% and Tyler's by
-27--84\%, and only HS is consistent.
+Minimum-ES decisions are invariant to strictly increasing transformations of the objective, and normalised
+Euler ES contributions to a common positive rescaling of the risk measure; neither depends on the level of ES.
+Under a centred elliptical distribution ES is proportional to the scale $\sqrt{w^\top Aw}$ given by the scatter
+matrix $A$, so the population scale error of a misspecified Gaussian plug-in cancels in the ratio of two
+portfolios' ES, allowing consistent estimation despite misspecification of the radial distribution. We study
+when this holds and how three ES-ratio estimators behave: the sample-covariance (``Gaussian'') plug-in, Tyler's
+shape estimator, and historical simulation (HS). We give the population result and its failure conditions
+(under ellipticity with a non-zero mean the scale form survives if and only if the two Sharpe ratios are
+equal), the estimators' probability limits, and their asymptotic distributions. With finite fourth moments
+the sample-covariance ratio's relative error has asymptotic variance $(1+\kappa)(1-\rho^2)$ under ellipticity;
+with a known centre Tyler's has $\frac{d+2}{d}(1-\rho^2)$ for every absolutely continuous elliptical law, so for
+Student-$t_\nu$ with $4<\nu<d+4$ Tyler's is smaller. For $2<\nu<4$ the sample-covariance ratio converges at rate
+$T^{-(1-2/\nu)}$ to a $(\nu/2)$-stable law. A simulation with six assets, seven distributions sharing one
+covariance matrix and 5{,}000 replications per cell is consistent with each prediction: the Gaussian plug-in's
+3--9\% level bias does not appear in the ratio (simulated ratio bias below 0.5\% for $T\ge1000$), Tyler halves
+the error at $t_4$, and the interquartile range of the sample-covariance ratio shrinks with slope $-0.332$ at
+$t_3$ against a predicted $-1/3$. Under one non-elliptical crash mixture with the same covariance, the
+sample-covariance and Tyler ratios converge to values 9--59\% and 27--84\% above the true ratio, while HS is
+consistent.
 \end{abstract}
 
 % ---------------------------------------------------------------------------
@@ -57,8 +64,11 @@ crash mixture with the same covariance, the sample-covariance ratio is biased by
 
 A risk manager who estimates ES with the wrong distribution gets the level wrong. If the returns are
 Student-$t$ with four degrees of freedom and she assumes normality, her 95\% ES is about 9\% too low. Whether
-this matters depends on what the estimate is used for. Minimising ES, or equalising ES contributions, only
-needs the \emph{ranking} of portfolios by ES. An earlier simulation study in the same repository (study~09)
+this matters depends on what the estimate is used for. The minimiser of ES over a feasible set is unchanged by
+any strictly increasing transformation of the objective, so it only needs the \emph{ranking} of portfolios by
+ES; normalised ES risk contributions are unchanged by a common positive rescaling of ES. Preserving the
+ranking alone does not in general preserve risk contributions, but a level error that rescales ES by a common
+factor preserves both. An earlier simulation study in the same repository (study~09)
 found that in a six-asset universe the misspecified Gaussian plug-in made better decisions than the
 non-parametric HS estimator, even though HS estimated ES levels more accurately; what predicted decision
 quality was the error in the \emph{ratio} of two portfolios' ES, not in the level.
@@ -69,7 +79,7 @@ theoretical properties?} The estimand is the relative tail risk
 \[
 \theta=\frac{\ES_q(-w_1^\top X)}{\ES_q(-w_2^\top X)} .
 \]
-Under ellipticity $\theta$ depends on the scatter matrix only through its shape (Section~\ref{sec:pop}), which
+Under centred ellipticity $\theta$ depends on the scatter matrix only through its shape (Section~\ref{sec:pop}), which
 suggests three estimators: the sample covariance, an estimator of shape alone (Tyler's M-estimator), and HS,
 which uses no structure. We study their consistency, asymptotic distributions and finite-sample behaviour,
 and the conditions under which the structure fails.
@@ -79,7 +89,8 @@ Most building blocks are known. The linear representation of ES under ellipticit
 asymptotic normality of the empirical ES is in \citet{chen2008}. What this note adds is to put them together
 for the ES ratio and to derive several consequences we have not seen stated in this form: the exact condition
 under which a non-zero mean breaks the ratio (Proposition~\ref{prop:bound}), closed-form asymptotic variances
-of the ratio estimators and the efficiency crossover $\nu<d+4$ (Corollaries~\ref{cor:vg}--\ref{cor:eff}), and
+of the ratio estimators and the variance crossover at $\nu=d+4$ for Student-$t$ laws with $\nu>4$
+(Corollaries~\ref{cor:vg}--\ref{cor:eff}), and
 the rate and stable limit of the sample-covariance ratio when fourth moments do not exist
 (Proposition~\ref{prop:stable}). Section~\ref{sec:contrib} lists which results are cited, which are derived
 here, and which are only simulation evidence. We have not searched the literature exhaustively; some of the
@@ -88,21 +99,29 @@ derived results may already exist elsewhere.
 % ---------------------------------------------------------------------------
 \section{Setting}\label{sec:setting}
 
-$X_1,\dots,X_T$ are i.i.d.\ daily returns on $d$ assets with mean $\mu$ and covariance $\Sigma$. A portfolio
-$w$ has loss $L_w=-w^\top X$ and $\sigma_w^2=w^\top\Sigma w$. For a loss $L$ with $\E|L|<\infty$,
-$\ES_q(L)=\frac1{1-q}\int_q^1\mathrm{VaR}_u(L)\,du$. We fix two portfolios, the constrained minimum-variance
-portfolio $w_1$ (long only, at most 40\% per asset) and the equally weighted portfolio $w_2$, and write
-$\rho=\mathrm{Corr}(L_{w_1},L_{w_2})$ and $U_j=(L_{w_j}-\E L_{w_j})/\sigma_{w_j}$. The \emph{level}
-estimand is $\ES_q(L_{w_2})$ and the \emph{shape} estimand is $\theta$. Define
-$g(M)=\sqrt{w_1^\top Mw_1/w_2^\top Mw_2}$ and $\theta_G=g(\Sigma)=\sigma_{w_1}/\sigma_{w_2}$.
+$X_1,\dots,X_T$ are i.i.d.\ daily returns on $d\ge2$ assets. A portfolio is a non-zero vector $w$ with loss
+$L_w=-w^\top X$. For $q\in(0,1)$ and a loss $L$ with $\E|L|<\infty$,
+$\ES_q(L)=\frac1{1-q}\int_q^1\mathrm{VaR}_u(L)\,du$. When $\E\|X\|^2<\infty$ we write $\mu$ and $\Sigma$ for the
+mean and covariance, assume $\Sigma$ positive definite, and set $\sigma_w^2=w^\top\Sigma w>0$. We fix two
+portfolios, the constrained minimum-variance portfolio $w_1$ (long only, at most 40\% per asset) and the
+equally weighted portfolio $w_2$, and write $\rho=\mathrm{Corr}(L_{w_1},L_{w_2})$ and
+$U_j=(L_{w_j}-\E L_{w_j})/\sigma_{w_j}$. The \emph{level} estimand is $\ES_q(L_{w_2})$ and the \emph{shape}
+estimand is $\theta$, which requires $\ES_q(L_{w_2})\neq0$. For positive definite $M$ define
+$g(M)=\sqrt{w_1^\top Mw_1/w_2^\top Mw_2}$, and let $\theta_G=g(\Sigma)=\sigma_{w_1}/\sigma_{w_2}$ (the probability
+limit of the sample-covariance ratio, Proposition~\ref{prop:cons}).
 
 \paragraph{Estimators.}
 (i) \emph{Gaussian plug-in}: $\widehat{\ES}=k^N_q\sqrt{w^\top S_Tw}$ with the sample covariance $S_T$ and the
 normal constant $k^N_q=\phi(\Phi^{-1}(q))/(1-q)$; its ratio is $\hat\theta_G=g(S_T)$ and does not involve
 $k^N_q$. (ii) \emph{Tyler plug-in}: $\hat\theta_{\mathrm{Ty}}=g(\hat V_T)$, where $\hat V_T$ solves
-$\hat V=\frac dT\sum_t Y_tY_t^\top/(Y_t^\top\hat V^{-1}Y_t)$, $\tr\hat V=d$, with $Y_t=X_t-\bar X$. It uses only
-the directions $Y_t/\|Y_t\|$. (iii) \emph{HS}: the average of the worst $\lceil(1-q)T\rceil$ losses, and
-$\hat\theta_{HS}$ the ratio of two such averages.
+$\hat V=\frac dT\sum_t Y_tY_t^\top/(Y_t^\top\hat V^{-1}Y_t)$, $\tr\hat V=d$. It uses only the directions
+$Y_t/\|Y_t\|$. All simulations use sample-mean centring, $Y_t=X_t-\bar X$; the formal theory in
+Section~\ref{sec:asy} is for a known centre, $Y_t=X_t-\mu$, and the two are kept apart below. (iii) \emph{HS}:
+the average of the worst $k_T=\lceil(1-q)T\rceil$ losses, and $\hat\theta_{HS}$ the ratio of two such averages.
+This differs from the standard empirical ES, which puts weight $1/((1-q)T)$ on each of the $\lfloor(1-q)T\rfloor$
+largest losses and the remaining weight on the next one, by $O_p(T^{-1})$ when $\E|L|<\infty$ (the weights differ
+by $O(T^{-2})$ on the $k_T-1$ largest losses and by $O(T^{-1})$ on the $k_T$-th), so the consistency and
+$\sqrt T$ results below are unaffected.
 
 \paragraph{Data-generating processes.}
 Six assets with volatilities and correlations of CSI 300, CSI 500, S\&P 500, Chinese government bonds, gold
@@ -119,28 +138,44 @@ mixture. Errors are relative, $\hat\theta/\theta-1$, in percent.
 \section{Population results}\label{sec:pop}
 
 \begin{proposition}[ES under ellipticity]\label{prop:es}
-Let $X\sim E_d(\mu,\Sigma,\psi)$ be non-degenerate with $\E\|X\|<\infty$. There is a constant $k_q>0$ that
-depends only on $(q,\psi)$ such that $\ES_q(L_w)=-w^\top\mu+k_q\sigma_w$ for every $w$. If $\mu=0$ then
-$\theta=\theta_G$, whatever the generator $\psi$ and level $q$, and $\theta$ is unchanged when $\Sigma$ is
-replaced by $c\Sigma$.
+Let $X\sim E_d(\mu,A,\psi)$ be elliptical with location $\mu$, positive definite scatter matrix $A$ and
+characteristic generator $\psi$, with $\E\|X\|<\infty$, and let $q\in(0,1)$. For $w\neq0$ write
+$s_w=\sqrt{w^\top Aw}>0$. There is a constant $k_q>0$ that depends only on $(q,\psi)$ (given the normalisation
+of $A$) such that $\ES_q(L_w)=-w^\top\mu+k_qs_w$ for every $w\neq0$. If $\mu=0$ then $\theta=g(A)$, whatever the
+generator $\psi$ and level $q$, and $\theta$ is unchanged when $A$ is replaced by $cA$, $c>0$. If moreover
+$\E\|X\|^2<\infty$, then $\Sigma=cA$ for some $c>0$, so $g(A)=g(\Sigma)=\theta_G=\sigma_{w_1}/\sigma_{w_2}$.
 \end{proposition}
 
 The representation is standard \citep[Ch.~6]{mcneil2015}; Appendix~\ref{app:pop} gives a short proof,
-including $k_q>0$, which guarantees that the ratio is defined. Two consequences drive everything that follows.
-First, a plug-in $\hat k\sqrt{w^\top\hat\Sigma w}$ has the same ratio for every $\hat k$: the Gaussian plug-in
-under $t_4$ has a population level bias of $k^N_q/k^{t_4}_q-1=-8.9\%$ at $q=0.95$, which cancels in the ratio.
-Second, the estimand is a functional of the \emph{shape} $\Sigma/\tr\Sigma$, so the overall scale of $\Sigma$
-need not be estimated at all. With $\mu=0$, minimising ES over any feasible set is minimising variance, and
-because Euler ES contributions $w_i\partial_{w_i}\ES$ have the same shares as variance contributions, ES
-parity is volatility parity \citep{tasche1999}. A level error therefore never changes these decisions.
+including $k_q>0$, which guarantees that the ratio is defined when $\mu=0$. The scatter form needs only a
+first moment; all DGPs used here have finite variance, so below we write $\sigma_w$ and $\theta_G$, with
+$k_q$ referring to the unit-variance normalisation $A=\Sigma$. Two consequences drive everything that
+follows. First, a plug-in $\hat k\sqrt{w^\top\hat\Sigma w}$ has the same ratio for every $\hat k>0$: the Gaussian
+plug-in under $t_4$ has a population level bias of $k^N_q/k^{t_4}_q-1=-8.9\%$ at $q=0.95$, which cancels in the
+ratio. Second, the estimand is a functional of the \emph{shape} $A/\tr A$, so the overall scale need not be
+estimated at all. With $\mu=0$, $\ES_q(L_w)=k_q\sigma_w$ is a strictly increasing function of $\sigma_w^2$, so
+minimising ES over any feasible set is minimising variance (a minimiser is invariant to strictly increasing
+transformations of the objective). Risk contributions use a different invariance: the Euler contributions
+$w_i\partial_{w_i}\ES_q=k_q\,w_i(\Sigma w)_i/\sigma_w$ ($w\neq0$) are $k_q$ times the volatility contributions, so
+their shares coincide and ES parity is volatility parity \citep{tasche1999}. Normalised contributions are
+invariant to a common positive rescaling of the risk measure, not to arbitrary monotone transformations, so
+preserving the ES ranking does not by itself preserve them; here ES and volatility differ by the factor $k_q$.
+(Where ES is not differentiable, as for empirical ES, contributions are defined through a subgradient.) A
+level error that rescales ES by a common factor thus changes neither decision. Whether a small error in one
+ES ratio implies good decisions over the whole feasible set is a separate question; here that link is only
+the simulation finding of study~09.
 
 \begin{proposition}[When the ratio fails]\label{prop:bound}
-(i) Under the assumptions of Proposition~\ref{prop:es}, write $SR_j=w_j^\top\mu/\sigma_{w_j}$ and assume $SR_2<k_q$, so that $\ES_q(L_{w_2})>0$. Then
-$\theta=\theta_G(1-SR_1/k_q)/(1-SR_2/k_q)$, and $\theta=\theta_G$ if and only if $SR_1=SR_2$.
+(i) Under the assumptions of Proposition~\ref{prop:es}, write $SR_j=w_j^\top\mu/s_{w_j}$ and assume $SR_2<k_q$,
+so that $\ES_q(L_{w_2})>0$. Then $\theta=g(A)(1-SR_1/k_q)/(1-SR_2/k_q)$, and $\theta=g(A)$ if and only if
+$SR_1=SR_2$. When second moments exist, $g(A)=\theta_G$ and, since $s_w$ and $\sigma_w$ differ by a common
+factor, $SR_1=SR_2$ is equality of the ordinary Sharpe ratios.
 (ii) Without ellipticity, $\theta=\theta_G$ can fail even with zero mean and correct covariance.
 \end{proposition}
 
-Part (i) follows directly from Proposition~\ref{prop:es}. With a non-zero mean the generator re-enters
+Ellipticity with zero mean (or with equal Sharpe ratios) is thus a sufficient condition for $\theta=\theta_G$;
+we do not claim it is necessary (see Limitations). Part (i) follows directly from
+Proposition~\ref{prop:es}. With a non-zero mean the generator re-enters
 through $k_q$, so distributional misspecification matters again; at daily frequency the effect is small
 (relative error $\approx(SR_2-SR_1)/k_q$, a few tenths of a percent for daily Sharpe ratios near 0.02). For
 (ii), take independent $X_1\sim N(0,1)$ and $X_2=\pm1$ with probability $\frac12$: both have unit variance, so
@@ -150,61 +185,95 @@ its population ratio $\theta$ is 0.49, 0.43 and 0.34 at $q=0.95,0.975,0.99$, aga
 % ---------------------------------------------------------------------------
 \section{Asymptotic theory}\label{sec:asy}
 
-All proofs are in Appendix~\ref{app:asy}. The key fact is that $g$ is scale-invariant, so its gradient
-$G=\frac{\theta_G}2(w_1w_1^\top/\sigma_{w_1}^2-w_2w_2^\top/\sigma_{w_2}^2)$ satisfies $\tr(G\Sigma)=0$: any error
-that is a multiple of $\Sigma$ does not enter.
+All proofs are in Appendix~\ref{app:asy}. Throughout, $d\ge2$ is fixed, the observations are i.i.d., the two
+portfolios are fixed and non-zero, and $|\rho|<1$ (otherwise the ratio estimators have degenerate limits).
+The key fact is that $g$ is scale-invariant, so its gradient at $\Sigma$,
+$G=\frac{\theta_G}2(w_1w_1^\top/\sigma_{w_1}^2-w_2w_2^\top/\sigma_{w_2}^2)$, satisfies $\tr(G\Sigma)=0$: any error
+that is a multiple of $\Sigma$ does not enter. All asymptotic variances below are for \emph{relative} errors
+$\hat\theta/\vartheta-1$, with $\vartheta$ the centring value stated; the variance of the absolute error
+$\hat\theta-\vartheta$ is $\vartheta^2$ times as large.
 
-\begin{proposition}[Consistency]\label{prop:cons}
-(a) If $\E\|X\|^2<\infty$, $\hat\theta_G\to\theta_G$ almost surely, for any distribution.
-(b) If $X$ is elliptical and absolutely continuous with known centre and $T>d$, $\hat\theta_{\mathrm{Ty}}\to\theta_G$
-almost surely with no moment condition \citep{tyler1987}.
-(c) If $\E|L_{w_j}|<\infty$, $\hat\theta_{HS}\to\theta$ almost surely \citep{acerbi2002}.
+\begin{proposition}[Probability limits]\label{prop:cons}
+(a) If $\E\|X\|^2<\infty$ and $\Sigma$ is positive definite, $\hat\theta_G\to\theta_G=g(\Sigma)$ almost surely,
+for any such distribution, elliptical or not.
+(b) If $X$ is elliptical and absolutely continuous and the centre $\mu$ is known, $\hat V_T$ (defined a.s.\ for
+$T>d$) converges a.s.\ to the shape $dA/\tr A$ with no moment condition \citep{tyler1987}, so
+$\hat\theta_{\mathrm{Ty}}\to g(A)$. For a non-elliptical law with known centre, if the population Tyler shape
+functional $V_*$ (the solution of $\E[d\,YY^\top/(Y^\top V^{-1}Y)]=V$, $\tr V=d$) exists and is unique, the limit
+is $g(V_*)$ under the usual regularity conditions for M-estimators (not verified here); $V_*$ need not be
+proportional to $\Sigma$.
+(c) If $\E|L_{w_j}|<\infty$ for $j=1,2$ and $\ES_q(L_{w_2})\neq0$, $\hat\theta_{HS}\to\theta$ almost surely
+\citep{acerbi2002}.
 \end{proposition}
 
-The first two limits are $\theta_G$ for every distribution; they equal $\theta$ only in the elliptical family.
-Under the crash mixture Tyler's limit, computed on a $2\times10^6$-day sample, is $0.622$, further from $\theta$
-than $\theta_G$.
+The limits in (a) and (b) equal $\theta$ under sufficient conditions such as centred ellipticity
+(Proposition~\ref{prop:es}) or ellipticity with equal Sharpe ratios (Proposition~\ref{prop:bound}); otherwise
+they generally differ from $\theta$, and from each other. Under the crash mixture Tyler's limit $g(V_*)$,
+approximated by Tyler's estimator on a $2\times10^6$-day sample with the known (zero) centre, is $0.622$, further
+from $\theta$ than $\theta_G=0.535$.
 
 \begin{proposition}[Sample covariance]\label{prop:clt}
-If $\E\|X\|^4<\infty$, then $\sqrt T(\hat\theta_G/\theta_G-1)\to N(0,V_G)$ with $V_G=\frac14\Var(U_1^2-U_2^2)$.
+If $\E\|X\|^4<\infty$, $\Sigma$ is positive definite and $\Var(U_1^2-U_2^2)>0$, then
+$\sqrt T(\hat\theta_G/\theta_G-1)\to N(0,V_G)$ with $V_G=\frac14\Var(U_1^2-U_2^2)$. No ellipticity is needed;
+the centring is $\theta_G$, not $\theta$.
 \end{proposition}
 
 \begin{corollary}\label{cor:vg}
-If $X$ is elliptical with kurtosis parameter $\kappa=\E U^4/3-1$, then $V_G=(1+\kappa)(1-\rho^2)$. For unit-variance
-$t_\nu$, $\nu>4$, $1+\kappa=(\nu-2)/(\nu-4)$.
+If $X$ is elliptical with $\E\|X\|^4<\infty$ and kurtosis parameter $\kappa=\E U^4/3-1$ (the same for every
+$U_j$), then $V_G=(1+\kappa)(1-\rho^2)$. For unit-variance $t_\nu$, $\nu>4$, $1+\kappa=(\nu-2)/(\nu-4)$. If
+also $\mu=0$, then $\theta_G=\theta$ and $V_G$ is the asymptotic variance of $\sqrt T(\hat\theta_G/\theta-1)$.
 \end{corollary}
 
-\begin{proposition}[Tyler]\label{prop:tyler}
-If $X$ is elliptical and absolutely continuous, then $\sqrt T(\hat\theta_{\mathrm{Ty}}/\theta-1)\to
-N(0,V_{\mathrm{Ty}})$ with $V_{\mathrm{Ty}}=\frac{d+2}d(1-\rho^2)$ for every generator and without moment
-conditions. This follows from \citet{tyler1987} for a known centre; for the sample-mean centring used here we
-give only a proof sketch.
+\begin{proposition}[Tyler, known centre]\label{prop:tyler}
+Let $X$ be elliptical with a known centre $\mu$, positive definite scatter $A$ and an absolutely continuous
+distribution, and let $\hat\theta_{\mathrm{Ty}}$ be computed from $Y_t=X_t-\mu$. Then
+$\sqrt T(\hat\theta_{\mathrm{Ty}}/\vartheta-1)\to N(0,V_{\mathrm{Ty}})$ with $\vartheta=g(A)$ and
+$V_{\mathrm{Ty}}=\frac{d+2}d(1-\rho_A^2)$, where $\rho_A=w_1^\top Aw_2/(s_{w_1}s_{w_2})$ ($=\rho$ when second
+moments exist). The result holds for every generator and needs no moment condition on $X$ \citep{tyler1987}.
+If $\mu=0$, $\vartheta=\theta$.
 \end{proposition}
 
+The simulations centre at the sample mean instead. A heuristic argument that this has no first-order effect
+under ellipticity, with the extra conditions it needs, is in Appendix~\ref{app:asy}; it is not a proof, and
+Proposition~\ref{prop:tyler} is not claimed for the sample-mean-centred estimator.
+
 \begin{corollary}\label{cor:eff}
-For unit-variance $t_\nu$ with $\nu>4$, $V_{\mathrm{Ty}}/V_G=(d+2)(\nu-4)/\{d(\nu-2)\}$, so Tyler is
-asymptotically more efficient if and only if $\nu<d+4$. Under normality its efficiency is $d/(d+2)$.
+Let $X$ be a multivariate $t_\nu$ with $\nu>4$, so that Corollary~\ref{cor:vg} and Proposition~\ref{prop:tyler}
+both apply, and $|\rho|<1$. Then $V_{\mathrm{Ty}}/V_G=(d+2)(\nu-4)/\{d(\nu-2)\}$, so Tyler (known centre) has the
+smaller asymptotic variance if $4<\nu<d+4$, the two are equal at $\nu=d+4$, and the sample covariance has the
+smaller one if $\nu>d+4$. Under normality the asymptotic relative efficiency of Tyler with respect to the
+sample covariance, $V_G/V_{\mathrm{Ty}}$, is $d/(d+2)$.
 \end{corollary}
 
+For $\nu\le4$, $V_G$ is not finite and the comparison is governed by Proposition~\ref{prop:stable} instead.
+
 \begin{proposition}[HS]\label{prop:hs}
-If $\E L_{w_j}^2<\infty$ and $L_{w_j}$ has a positive density at its VaR, then
+Suppose $\E L_{w_j}^2<\infty$, the distribution function of each $L_{w_j}$ is continuous with a positive density
+at $v_j=\mathrm{VaR}_q(L_{w_j})$, and $\ES_j=\ES_q(L_{w_j})>0$, $j=1,2$. Then
 $\sqrt T(\hat\theta_{HS}/\theta-1)\to N(0,V_{HS})$ with $V_{HS}=\Var(\mathrm{IF}_1/\ES_1-\mathrm{IF}_2/\ES_2)$
-and $\mathrm{IF}_j=v_j+(L_{w_j}-v_j)_+/(1-q)-\ES_j$ \citep{chen2008}.
+and $\mathrm{IF}_j=v_j+(L_{w_j}-v_j)_+/(1-q)-\ES_j$ \citep{chen2008}. Both ES estimates use the same sample,
+so $V_{HS}$ includes the covariance of the two influence functions.
 \end{proposition}
 
 \begin{proposition}[No fourth moment]\label{prop:stable}
-Let $X=\mu+\sqrt W Z$ with $Z\sim N(0,\Sigma_0)$ independent of $W>0$ and $P(W>x)\sim cx^{-\alpha}$. The unit-variance
-$t_\nu$ has $\alpha=\nu/2$. (a) If $1<\alpha<2$, then $(T/a_T)(\hat\theta_G-\theta)$ converges to an
-$\alpha$-stable law with $a_T\propto T^{1/\alpha}$; the error is of order $T^{-(1-2/\nu)}$ and the limit has
-infinite variance. (b) If $\alpha=2$ ($\nu=4$), $\sqrt{T/\log T}\,(\hat\theta_G-\theta)$ is asymptotically
-normal.
+Let $X=\mu+\sqrt W Z$ with $Z\sim N(0,\Sigma_0)$, $\Sigma_0$ positive definite, independent of $W>0$, and
+$P(W>x)\sim cx^{-\alpha}$ as $x\to\infty$ with $c>0$. Then $\E W<\infty$ for $\alpha>1$, $\Sigma=\E W\,\Sigma_0$
+and $\theta_G=g(\Sigma_0)$; assume $|\rho|<1$.
+(a) If $1<\alpha<2$, then $(T/a_T)(\hat\theta_G-\theta_G)$ converges to a non-degenerate $\alpha$-stable law
+with $a_T\sim CT^{1/\alpha}$, so the error is of order $T^{-(1-1/\alpha)}$ and the limit has infinite variance.
+(b) If $\alpha=2$, then $\sqrt{T/\log T}\,(\hat\theta_G-\theta_G)$ converges to a normal law (with finite
+variance; this is not an infinite-variance stable limit).
+The model is elliptical, so if $\mu=0$, $\theta_G=\theta$ and the centring can be replaced by $\theta$. For the
+unit-variance $t_\nu$, $\alpha=\nu/2$: case (a) is $2<\nu<4$ with error order $T^{-(1-2/\nu)}$, and case (b) is
+$\nu=4$ with error order $\sqrt{\log T/T}$.
 \end{proposition}
 
-The proof uses scale invariance: $\hat\theta_G-\theta$ is driven by $\frac1T\sum_tW_t\eta_t$ with
-$\eta_t=\tr(G(Z_tZ_t^\top-\Sigma_0))$, because the term $(W_t-\E W)\Sigma_0$ drops out. Breiman's lemma makes
-$W_t\eta_t$ regularly varying with index $\alpha$, and the generalised central limit theorem gives the stable
-limit. Because the limit has infinite variance, the speed of convergence cannot be read off the variance of
-$\hat\theta_G$; quantiles converge, so the interquartile range shrinks like $T^{-(1-2/\nu)}$.
+The proof uses scale invariance: $\hat\theta_G-\theta_G$ is driven by $\frac1T\sum_tW_t\eta_t$ with
+$\eta_t=\tr(G(Z_tZ_t^\top-\Sigma_0))$, because the term $(W_t-\E W)\Sigma_0$ drops out. Breiman's lemma
+\citep{breiman1965} makes $W_t\eta_t$ regularly varying with index $\alpha$, and the generalised central limit
+theorem gives the stable limit. Because the limit has infinite variance, the speed of convergence cannot be
+read off the variance of $\hat\theta_G$; quantiles converge, so the interquartile range shrinks like
+$T^{-(1-1/\alpha)}$.
 
 % ---------------------------------------------------------------------------
 \section{Simulation evidence}\label{sec:sim}
@@ -212,14 +281,16 @@ $\hat\theta_G$; quantiles converge, so the interquartile range shrinks like $T^{
 \paragraph{Level versus shape.}
 Table~\ref{tab:decomp} decomposes the error at $T=1000$, $q=0.95$. The Gaussian plug-in's level error is mostly
 bias, $-3\%$ at $t_{15}$ to $-9\%$ at $t_4$, equal to the population constant $k^N_q/k_q-1$; at $T=4000$ bias
-accounts for 85--94\% of its level MSE for $\nu\ge4$. In the ratio the same estimator is unbiased to within
-0.5\% for every elliptical DGP once $T\ge1000$, and bias is below 1\% of the MSE in every cell. HS is nearly
-unbiased in both, with an $O(1/T)$ small-sample bias. In the elliptical family the Gaussian plug-in's
-advantage in the ratio is therefore entirely a variance advantage: its asymptotic variance is 30\%, 21\% and
-12\% of HS's at $q=0.95,0.975,0.99$ under normality. The ratio estimator does not depend on $q$, while HS loses
+accounts for 85--94\% of its level MSE for $\nu\ge4$. In the ratio the same estimator's simulated bias is
+within 0.5\% for every elliptical DGP once $T\ge1000$, and bias is below 1\% of the MSE in every cell; this is
+a simulation finding (consistent with the cancellation of the population scale error), not a proof of
+finite-sample unbiasedness. HS has small simulated bias in both, consistent with an $O(1/T)$ small-sample bias.
+In the elliptical DGPs simulated here the Gaussian plug-in's advantage in the ratio is therefore essentially a
+variance advantage: its asymptotic variance is 30\%, 21\% and 12\% of HS's at $q=0.95,0.975,0.99$ under
+normality. The ratio estimator does not depend on $q$, while HS loses
 tail observations as $q$ rises. Under the crash mixture the ratio bias is $+9.9\%$ at $T=1000$ and does not vanish (asymptotically $+8.9\%$).
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering\small
 \caption{Bias and standard deviation of relative errors (\%), $T=1000$, $q=0.95$, 5{,}000 replications.}
 \label{tab:decomp}
@@ -227,25 +298,29 @@ tail observations as $q$ rises. Under the crash mixture the ratio bias is $+9.9\
 \end{table}
 
 \paragraph{Three ratio estimators.}
-Table~\ref{tab:three} and Figure~\ref{fig:tvar} add Tyler. In every elliptical DGP its $T\cdot\Var$ lies
+Table~\ref{tab:three} and Figure~\ref{fig:tvar} add Tyler, computed (as all simulations) with sample-mean
+centring, so the comparison with $V_{\mathrm{Ty}}$ is an empirical check rather than a direct application of
+Proposition~\ref{prop:tyler}. In every elliptical DGP its $T\cdot\Var$ lies
 between 0.57 and 0.64 at every sample size, against $V_{\mathrm{Ty}}=0.60$, and it does not move with $\nu$.
 The sample-covariance plug-in matches $V_G$ for $\nu\ge8$, approaches it slowly at $t_5$, and at $t_4$ and $t_3$
 its $T\cdot\Var$ keeps rising with $T$, from 1.4 to 3.2 and from 2.8 to 13.6. The crossover of
-Corollary~\ref{cor:eff} is at $\nu=10$: paired comparisons of squared errors favour Tyler at every $T$ for
+Corollary~\ref{cor:eff} is at $\nu=d+4=10$; consistently with it, paired comparisons of squared errors favour Tyler at every $T$ for
 $t_3$--$t_8$ and the sample covariance at every $T$ for $t_{15}$ and the Gaussian (absolute $t$-statistics
 between 2.5 and 21). At $t_4$, $T=1000$, Tyler's RMSE is half the sample covariance's (2.40\% against 4.85\%),
 and at $t_3$ less than a quarter. Tyler is better than HS in every elliptical DGP.
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering\small
 \caption{ES-ratio estimators, $q=0.95$. Bold: lowest RMSE. $T\cdot\Var$ is the simulated variance of the
 relative error times $T$; the three ``Theory'' columns are the asymptotic variances of
-Propositions~\ref{prop:clt}--\ref{prop:hs} ($\infty$: no finite asymptotic variance; --: no closed form).}
+Propositions~\ref{prop:clt}--\ref{prop:hs}, expressed relative to the true $\theta$ ($\infty$: no finite asymptotic
+variance; --: no closed form). For the crash mixture the $V_G$ entry is $(\theta_G/\theta)^2V_G$
+(Section~\ref{sec:sim}, last paragraph).}
 \label{tab:three}
 \input{tables/est_three.tex}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/est_tvar.pdf}
 \caption{$T\cdot\Var(\hat\theta/\theta-1)$ by sample size, $q=0.95$. Dashed lines: asymptotic variances.}
@@ -260,7 +335,7 @@ Proposition~\ref{prop:stable}(a), and $-0.431$ at $t_4$, against about $-0.42$ f
 range. Variance slopes give $-0.56$ and $-0.75$ instead (relative to $-1$ for $\sqrt T$), which is what one
 expects when the limit has infinite variance.
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering\small
 \caption{Slope of $\log\mathrm{IQR}(\hat\theta/\theta-1)$ on $\log T$, $T=125,\dots,4000$, $q=0.95$. $\sqrt T$
 convergence corresponds to $-0.5$.}
@@ -270,14 +345,23 @@ convergence corresponds to $-0.5$.}
 
 \paragraph{Confidence intervals.}
 Table~\ref{tab:cov} reports the coverage of nominal 95\% intervals $\hat\theta(1\pm1.96\sqrt{\hat V/T})$ built
-from Propositions~\ref{prop:clt}--\ref{prop:hs}, with 2{,}000 replications. Tyler's interval covers 94.2--95.7\%
-in every elliptical cell, with a width that does not depend on $\nu$. The sample-covariance interval is accurate
-for $\nu\ge8$ and under-covers in small samples with heavy tails (89.5\% at $t_3$, $T=250$). At $t_3$ its
-coverage recovers to 94.1\% at $T=4000$, but this is not guaranteed: for $\alpha<2$ the Studentised statistic
-behaves like a self-normalised sum, whose limit is not normal \citep{logan1973}; and the interval is 2.5 times
-as wide as Tyler's. HS is accurate from $T=1000$.
+from Propositions~\ref{prop:clt}--\ref{prop:hs}, with 2{,}000 replications: $\hat V_G$ is the sample analogue
+of $\frac14\Var(U_1^2-U_2^2)$, $\hat V_{\mathrm{Ty}}=\frac{d+2}d(1-\hat\rho^2)$ with $\hat\rho$ from Tyler's shape
+matrix, and $\hat V_{HS}$ the sample variance of the estimated relative influence functions. The theory supports
+these intervals asymptotically only where the corresponding proposition applies: the sample-covariance interval
+when fourth moments exist ($\nu>4$), Tyler's under ellipticity with a known centre (here the sample mean is used,
+so its coverage is simulation evidence), and HS under the conditions of Proposition~\ref{prop:hs}. Tyler's
+interval covers 94.2--95.7\% in every elliptical cell, with a width that does not depend on $\nu$. The
+sample-covariance interval is accurate for $\nu\ge8$ and under-covers in small samples with heavy tails
+(89.5\% at $t_3$, $T=250$). For $\nu\le4$ we report its simulated coverage only. At $t_3$ coverage recovers to
+94.1\% at $T=4000$, but this does not establish asymptotic validity: for $\alpha<2$ the Studentised statistic
+behaves like a self-normalised sum from a stable domain of attraction, whose limit is not normal
+\citep{logan1973}. At $\nu=4$ the summands lie in the domain of attraction of the normal law, where
+self-normalised sums are asymptotically normal \citep{gine1997}, so the normal interval may be asymptotically
+valid there; we have not verified the remainder terms. At $t_3$ the interval is also 2.5 times as wide as
+Tyler's. HS is accurate from $T=1000$.
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering\small
 \caption{Coverage (\%) of nominal 95\% intervals for the true ES ratio, $q=0.95$, 2{,}000 replications
 (Monte Carlo s.e.\ about 0.5 points), by sample size $T$.}
@@ -286,44 +370,51 @@ as wide as Tyler's. HS is accurate from $T=1000$.
 \end{table}
 
 \paragraph{When the structure fails.}
-Under the crash mixture the sample-covariance and Tyler ratios converge to the wrong value. Write
-$\beta=\theta_G/\theta-1$; ignoring $O(1/T)$ terms, $\mathrm{MSE}_G\approx\beta^2+V_G/T$ and
-$\mathrm{MSE}_{HS}\approx V_{HS}/T$, so HS wins after $T^*\approx(V_{HS}-V_G)/\beta^2$. With $\beta$, $V_G$ and
-$V_{HS}$ computed from influence functions on a $10^7$-day sample, $T^*$ is 110, 54 and 6 at $q=0.95,0.975,0.99$;
+Under the crash mixture the sample-covariance and Tyler ratios converge to values different from $\theta$.
+Write $\beta=\theta_G/\theta-1$. Since $V_G$ is the asymptotic variance of $\sqrt T(\hat\theta_G/\theta_G-1)$, the
+relative error with respect to the true ratio, $\hat\theta_G/\theta-1=(1+\beta)(\hat\theta_G/\theta_G-1)+\beta$, has
+asymptotic variance coefficient $(\theta_G/\theta)^2V_G$. Ignoring higher-order bias terms and other finite-sample
+effects, $\mathrm{MSE}_G\approx\beta^2+(\theta_G/\theta)^2V_G/T$ and $\mathrm{MSE}_{HS}\approx V_{HS}/T$, so HS has the
+smaller approximate MSE once $T>T^*\approx\{V_{HS}-(\theta_G/\theta)^2V_G\}/\beta^2$; a positive $T^*$ is meaningful
+only when the numerator is positive. This crossover is a heuristic approximation. With $\beta$, $V_G$ and
+$V_{HS}$ computed from influence functions on a $10^7$-day sample (the code applies the factor
+$(\theta_G/\theta)^2$), the numerator is positive at all three levels and $T^*$ is 110, 54 and 6 at
+$q=0.95,0.975,0.99$;
 in the simulation HS first wins at the grid points 250, 125 and 125 (its own small-sample bias delays the
 crossover at $q=0.95$). Figure~\ref{fig:crash} shows that the approximation tracks the simulated RMSE at $q=0.95$ and $0.975$; at $q=0.99$ only about 40 tail observations enter HS at $T=4000$, and its small-sample bias keeps its RMSE above $\sqrt{V_{HS}/T}$ over the whole grid. Tyler is
 the worst of the three: its limit is 27\%, 45\% and 84\% above $\theta$, against 9\%, 25\% and 59\% for the
 sample covariance. Tyler down-weights large observations, and the large joint crashes are exactly what
-determines ES here. The intervals built on the two structural estimators cover the true ratio less and less
-often as $T$ grows (Tyler 0\%); only the HS interval is valid.
+determines ES here. This ranking is a finding for this one crash mixture and is not claimed for other
+non-elliptical distributions. The intervals built on the two structural estimators cover the true ratio less
+and less often as $T$ grows (Tyler 0\%); of the three, only the HS interval has asymptotic support here.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/est_crash.pdf}
-\caption{Crash mixture: RMSE of the ES ratio. Points: simulation. Solid lines: $\sqrt{\beta^2+V_G/T}$ for the
-sample covariance and $\sqrt{V_{HS}/T}$ for HS. Dotted line: Tyler's asymptotic bias.}
+\caption{Crash mixture: RMSE of the ES ratio. Points: simulation. Solid lines: $\sqrt{\beta^2+(\theta_G/\theta)^2V_G/T}$
+for the sample covariance and $\sqrt{V_{HS}/T}$ for HS. Dotted line: Tyler's asymptotic bias.}
 \label{fig:crash}
 \end{figure}
 
 % ---------------------------------------------------------------------------
 \section{What is known, what is derived here, what is only simulated}\label{sec:contrib}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering\small
 \begin{tabular}{p{0.47\textwidth}p{0.45\textwidth}}
 \toprule
 Result & Status \\
 \midrule
-ES $=-w^\top\mu+k_q\sigma_w$ under ellipticity; ES ratio $=\sigma_{w_1}/\sigma_{w_2}$ (Prop.~\ref{prop:es}) & Known \citep{mcneil2015}; proof included \\
-Min ES $\Leftrightarrow$ min variance, ES parity $\Leftrightarrow$ volatility parity & Known \citep{tasche1999,mcneil2015} \\
+ES $=-w^\top\mu+k_qs_w$ under ellipticity; centred ES ratio $=g(A)$ ($=\sigma_{w_1}/\sigma_{w_2}$ with finite variance) (Prop.~\ref{prop:es}) & Known \citep{mcneil2015}; proof included \\
+Centred elliptical case: min ES $\Leftrightarrow$ min variance (monotone invariance); ES parity $\Leftrightarrow$ volatility parity (invariance of contribution shares to common rescaling) & Known \citep{tasche1999,mcneil2015} \\
 Non-zero mean: ratio preserved iff equal Sharpe ratios (Prop.~\ref{prop:bound}(i)) & Derived here (elementary) \\
-Consistency of the three estimators (Prop.~\ref{prop:cons}) & (a) proved; (b), (c) cited \\
+Probability limits of the three estimators (Prop.~\ref{prop:cons}) & (a) proved; (b), (c) cited; non-elliptical Tyler limit stated under unverified regularity conditions \\
 $V_G=\frac14\Var(U_1^2-U_2^2)$, $(1+\kappa)(1-\rho^2)$ under ellipticity (Prop.~\ref{prop:clt}, Cor.~\ref{cor:vg}) & Derived here with the delta method \\
-$V_{\mathrm{Ty}}=\frac{d+2}d(1-\rho^2)$ (Prop.~\ref{prop:tyler}) & From \citet{tyler1987} plus delta method; sample-mean centring only sketched \\
-Efficiency crossover $\nu<d+4$ (Cor.~\ref{cor:eff}) & Derived here; confirmed by simulation \\
+$V_{\mathrm{Ty}}=\frac{d+2}d(1-\rho^2)$, known centre (Prop.~\ref{prop:tyler}) & From \citet{tyler1987} plus delta method; sample-mean centring only heuristically argued \\
+Variance crossover at $\nu=d+4$ for $t_\nu$, $\nu>4$ (Cor.~\ref{cor:eff}) & Derived here; consistent with simulation (sample-mean centring) \\
 HS asymptotic normality (Prop.~\ref{prop:hs}) & Cited \citep{chen2008} \\
-Rate $T^{-(1-2/\nu)}$ and $(\nu/2)$-stable limit for $2<\nu<4$ (Prop.~\ref{prop:stable}) & Derived here from standard tools; confirmed by IQR slopes \\
-Crossover sample size $T^*$ under misspecification & Heuristic approximation; agrees with simulation \\
+Rate $T^{-(1-1/\alpha)}$ and $\alpha$-stable limit for $1<\alpha<2$; $\sqrt{\log T/T}$ and normal limit for $\alpha=2$ (Prop.~\ref{prop:stable}) & Derived here from standard tools; consistent with IQR slopes \\
+Crossover sample size $T^*$ under misspecification & Heuristic approximation; agrees roughly with simulation \\
 Tyler worse than the sample covariance under the crash mixture & Simulation finding for one DGP \\
 \bottomrule
 \end{tabular}
@@ -344,12 +435,14 @@ not covered by this theory.
 portfolios. The constant $\rho$ enters every asymptotic variance; the crossover $\nu<d+4$ moves with $d$.
 \item \emph{One non-elliptical alternative.} The crash mixture is a single, deliberately strong departure. The
 ranking of the sample covariance and Tyler under misspecification may differ for other departures.
-\item \emph{Gaps in the proofs.} Tyler's asymptotics with an estimated centre (Proposition~\ref{prop:tyler}) are
-only sketched; the necessary uniformity conditions are not verified, although the simulated variances agree
-with the formula. We do not characterise the distributions for which the ratio identity holds at a single
-level $q$.
+\item \emph{Gaps in the proofs.} Proposition~\ref{prop:tyler} is for a known centre. Tyler's asymptotics with the
+sample-mean centre used in the simulations are only argued heuristically; stochastic equicontinuity and a
+locally uniform expansion in the centre are not verified, although the simulated variances agree with the
+formula. The non-elliptical Tyler limit in Proposition~\ref{prop:cons}(b) assumes the usual M-estimation
+regularity conditions without checking them. We do not characterise the distributions for which the ratio
+identity holds at a single level $q$; ellipticity is used only as part of a sufficient condition.
 \item \emph{Intervals under heavy tails.} For $2<\nu<4$ the sample-covariance interval has no asymptotic
-guarantee; we report its simulated coverage only.
+guarantee, and for $\nu=4$ its validity is plausible but not proved; we report simulated coverage only.
 \item \emph{Decision relevance.} The link between ratio error and decision quality is simulation evidence from
 study~09, not a theorem; a first-order expansion of decision regret in the estimation error is left for future
 work.
@@ -358,13 +451,15 @@ work.
 % ---------------------------------------------------------------------------
 \section{Conclusion}
 
-When the decision depends on relative tail risk, a misspecified model can estimate it without bias, provided
-the part of the structure it relies on is correct. In the elliptical family the choice is then between
-estimators of shape, and it is governed by tail thickness: the sample covariance is best for light tails,
-Tyler's estimator for $\nu<d+4$, and when fourth moments are missing the sample covariance loses its
+When the decision depends on relative tail risk, a misspecified model can still estimate it consistently,
+provided the part of the structure it relies on is correct: under centred ellipticity the population scale
+error of the Gaussian plug-in cancels in the ES ratio. In the elliptical family the choice is then between
+estimators of shape, and for the estimators and models studied here it is governed by tail thickness: for
+Student-$t$ laws with $\nu>4$ the sample covariance has the smaller asymptotic variance when $\nu>d+4$ and Tyler's
+estimator (known centre) when $4<\nu<d+4$, and when fourth moments are missing the sample covariance loses its
 $\sqrt T$ rate while Tyler keeps it. The same reasoning warns against relying on structure that is not there:
-under a non-elliptical crash mixture with the correct covariance, the more robust the shape estimator, the
-further it is from the ES ratio, and only the non-parametric estimator is consistent. A natural next step is to
+under the non-elliptical crash mixture studied here, with the correct covariance, the more robust shape
+estimator was further from the ES ratio, and only the non-parametric estimator is consistent. A natural next step is to
 test the elliptical structure itself before choosing an estimator, and to extend the asymptotic theory to
 dependent data.
 
@@ -373,19 +468,20 @@ dependent data.
 \section{Proofs for Section~\ref{sec:pop}}\label{app:pop}
 
 \begin{proof}[Proof of Proposition~\ref{prop:es}]
-The characteristic function of $X-\mu$ is $\psi(t^\top\Sigma t)$, so that of $w^\top(X-\mu)$ is
-$\psi(s^2\sigma_w^2)$. Take $w_0$ with $\sigma_{w_0}=1$ and set $Z=w_0^\top(X-\mu)$; its characteristic function
-$\psi(s^2)$ is real and even, so $Z$ is symmetric and $-w^\top(X-\mu)\overset d=\sigma_wZ$ for every $w$. ES is
-law-invariant, translation-equivariant and positively homogeneous, so
-$\ES_q(L_w)=-w^\top\mu+\sigma_w\ES_q(Z)$. Let $f(u)=\mathrm{VaR}_u(Z)$, non-decreasing with $\int_0^1f=\E Z=0$.
+The characteristic function of $X-\mu$ is $\psi(t^\top At)$, so that of $w^\top(X-\mu)$ is
+$\psi(u^2s_w^2)$, $u\in\mathbb R$. Take $w_0$ with $s_{w_0}=1$ and set $Z=w_0^\top(X-\mu)$, which is integrable;
+its characteristic function $\psi(u^2)$ is real and even, so $Z$ is symmetric and $-w^\top(X-\mu)\overset d=s_wZ$
+for every $w\neq0$. ES is law-invariant, translation-equivariant and positively homogeneous, so
+$\ES_q(L_w)=-w^\top\mu+s_w\ES_q(Z)$. Let $f(u)=\mathrm{VaR}_u(Z)$, non-decreasing with $\int_0^1f=\E Z=0$.
 The averages of $f$ over $(0,q)$ and $(q,1)$ bracket $f(q^-)\le f(q^+)$ and have weighted mean zero, so
 $k_q=\ES_q(Z)\ge0$, with equality only if $f$ is a.e.\ constant, i.e.\ $Z\equiv0$, which non-degeneracy rules
-out. The ratio statements follow.
+out. The ratio statements follow from $s_{w_1}/s_{w_2}=g(A)$ and $g(cA)=g(A)$. If $\E\|X\|^2<\infty$, then
+$\mathrm{Cov}(X)=cA$ with $c=\E Z^2>0$ \citep[Ch.~6]{mcneil2015}, so $\sigma_w=\sqrt c\,s_w$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:bound}]
-(i) By Proposition~\ref{prop:es}, $\theta=(k_q\sigma_{w_1}-w_1^\top\mu)/(k_q\sigma_{w_2}-w_2^\top\mu)$; factor
-out $k_q\sigma_{w_j}$. Equality with $\theta_G$ holds iff $1-SR_1/k_q=1-SR_2/k_q$. (ii) is the counterexample in
+(i) By Proposition~\ref{prop:es}, $\theta=(k_qs_{w_1}-w_1^\top\mu)/(k_qs_{w_2}-w_2^\top\mu)$, with a positive
+denominator by assumption; factor out $k_qs_{w_j}$. Equality with $g(A)$ holds iff $1-SR_1/k_q=1-SR_2/k_q$. (ii) is the counterexample in
 the text: $\ES_{0.95}(-X_1)=k^N_{0.95}=2.063$ and $\ES_{0.95}(-X_2)=1$.
 \end{proof}
 
@@ -407,55 +503,78 @@ $\tr(A\Sigma B\Sigma)=\rho^2\sigma_{w_1}^2\sigma_{w_2}^2$.
 
 \begin{proof}[Proof of Proposition~\ref{prop:cons}]
 (a) By the strong law, $S_T=\frac T{T-1}(\frac1T\sum_tX_tX_t^\top-\bar X\bar X^\top)\to\Sigma$ a.s., and $g$ is
-continuous at $\Sigma$. (b) \citet{tyler1987} shows $\hat V_T\to c\Sigma$ a.s.; apply scale invariance.
-(c) Both empirical ES converge a.s.\ \citep{acerbi2002} and the denominator's limit is positive.
+continuous at the positive definite $\Sigma$. (b) \citet{tyler1987} shows $\hat V_T\to dA/\tr A$ a.s.\ for a known
+centre; apply scale invariance and continuity of $g$. (c) Both empirical ES converge a.s.\ \citep{acerbi2002}
+(the $O_p(T^{-1})$ difference from our definition, Section~\ref{sec:setting}, is $o(1)$ a.s.\ by the same bound
+and the strong law), and the denominator's limit is non-zero by assumption.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:clt} and Corollary~\ref{cor:vg}]
 With $Y=X-\mu$, $\sqrt T(S_T-\Sigma)=T^{-1/2}\sum_t(Y_tY_t^\top-\Sigma)+o_p(1)$, because $\sqrt T\,\bar Y\bar Y^\top=o_p(1)$.
 The multivariate CLT gives $\sqrt T\vecop(S_T-\Sigma)\to N(0,\Gamma)$ with $\Gamma=\mathrm{Cov}(\vecop YY^\top)$. By
 the delta method and Lemma~\ref{lem:g}, the asymptotic variance of $\sqrt T(\hat\theta_G-\theta_G)$ is
-$\Var(\tr(GYY^\top))=\Var(\frac{\theta_G}2(U_1^2-U_2^2))$. Under ellipticity,
+$\Var(\tr(GYY^\top))=\Var(\frac{\theta_G}2(U_1^2-U_2^2))$; dividing by $\theta_G^2$ gives $V_G$. Under ellipticity,
 $\E[Y_iY_jY_kY_l]=(1+\kappa)(\sigma_{ij}\sigma_{kl}+\sigma_{ik}\sigma_{jl}+\sigma_{il}\sigma_{jk})$ \citep{muirhead1982},
 so $\E U_j^4=3(1+\kappa)$, $\E U_1^2U_2^2=(1+\kappa)(1+2\rho^2)$ and
 $\Var(U_1^2-U_2^2)=4(1+\kappa)(1-\rho^2)$. For unit-variance $t_\nu$, $\E U^4=3(\nu-2)/(\nu-4)$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:tyler} (known centre) and Corollary~\ref{cor:eff}]
-\citet{tyler1987} shows
-$\sqrt T\vecop(\hat V_T-c\Sigma)\to N\big(0,\frac{d+2}d(I+K)(c\Sigma\otimes c\Sigma)+\sigma_2\vecop\Sigma\vecop\Sigma^\top\big)$,
-with $K$ the commutation matrix, the factor $\frac{d+2}d$ free of the generator, and $\sigma_2$ depending only on
-the normalisation. The second term is annihilated by $\tr(G\Sigma)=0$; the first gives
-$\frac{d+2}d\cdot2\tr(G\Sigma G\Sigma)=\frac{d+2}d\theta^2(1-\rho^2)$. For the corollary, multiply
-$(d+2)(\nu-4)<d(\nu-2)$ out: it is equivalent to $\nu<d+4$.
+Write $V=dA/\tr A$ for the limit of $\hat V_T$ (known centre). \citet{tyler1987} shows
+$\sqrt T\vecop(\hat V_T-V)\to N\big(0,\frac{d+2}d(I+K)(V\otimes V)+\sigma_2\vecop V\vecop V^\top\big)$, with $K$ the
+commutation matrix, the factor $\frac{d+2}d$ free of the generator, and $\sigma_2$ depending only on the
+normalisation of $\hat V_T$. Because $g$ is scale-invariant, $g(\hat V_T)$ does not depend on the normalisation,
+so the delta method may be applied to any normalised version. The gradient must be evaluated at the limit $V$:
+by Lemma~\ref{lem:g}, $G_V=G_{cA}=G_A/c$ for $V=cA$, while $V\otimes V=c^2(A\otimes A)$, so the scale constant
+cancels. The second term is annihilated by $\tr(G_VV)=0$; the first gives
+$\frac{d+2}d\cdot2\tr(G_VVG_VV)=\frac{d+2}d\cdot2\tr(G_AAG_AA)=\frac{d+2}d\,g(A)^2(1-\rho_A^2)$, using the last identity
+of Lemma~\ref{lem:g} with $A$ in place of $\Sigma$. Dividing by $g(A)^2$ gives $V_{\mathrm{Ty}}$. For the corollary,
+$V_{\mathrm{Ty}}/V_G=(d+2)(\nu-4)/\{d(\nu-2)\}$ because $1-\rho_A^2=1-\rho^2>0$ cancels, and $(d+2)(\nu-4)<d(\nu-2)$
+multiplies out to $\nu<d+4$ (with equality iff $\nu=d+4$).
 \end{proof}
 
-\paragraph{Sketch for the estimated centre.}
+\paragraph{Heuristic argument for the estimated centre (not a proof).}
 $\hat V_T$ solves $\frac1T\sum_t\psi(X_t-m,V)=0$ with
 \[
 \psi(y,V)=\frac{d\,yy^\top}{y^\top V^{-1}y}-V .
 \]
-The $y$-part
-is even and homogeneous of degree zero, so its derivative in $y$ is odd and homogeneous of degree $-1$; under a
-symmetric distribution with $\E\|Y\|^{-1}<\infty$ (true for $d\ge2$) its expectation is zero, and a
-$\sqrt T$-consistent centre has no first-order effect. A full proof needs stochastic equicontinuity in $m$,
-which we do not verify. Simulated $T\cdot\Var$ agrees with $V_{\mathrm{Ty}}$ (Table~\ref{tab:three}).
+The $y$-part is even and homogeneous of degree zero, so its derivative in $y$ is odd and homogeneous of degree
+$-1$, bounded in norm by a constant times $\|y\|^{-1}$. Under a centrally symmetric distribution with
+$\E\|Y\|^{-1}<\infty$, the expected derivative exists and is zero, which suggests that a $\sqrt T$-consistent
+centre has no first-order effect. The condition $\E\|Y\|^{-1}<\infty$ does not follow from $d\ge2$ and absolute
+continuity alone; it is an extra assumption. For an elliptical law $Y=RA^{1/2}S$ with $S$ uniform on the sphere,
+$\|Y\|^{-1}\le\lambda_{\min}(A)^{-1/2}R^{-1}$, so $\E R^{-1}<\infty$ suffices; this holds when $d\ge2$ and the
+density of $Y$ is bounded near the origin, since then $P(R\le r)=O(r^d)$. It holds for all DGPs here: for
+$Y=\sqrt WZ$, $\E R^{-1}\propto\E W^{-1/2}\,\E\|\Sigma_0^{-1/2}Z\|^{-1}$, finite for $d\ge2$ and for $W$ equal to a
+constant or to $(\nu-2)/\chi^2_\nu$. The sample-mean centre is $\sqrt T$-consistent when $\E\|X\|^2<\infty$,
+which holds for all DGPs here but is not needed for the known-centre result. A complete proof would further
+require stochastic equicontinuity of the estimating equation in $m$ and a locally uniform expansion around
+$(\mu,V)$, which we do not verify. The zero expected derivative is therefore only one step of a proof. The
+simulated $T\cdot\Var$ agrees with $V_{\mathrm{Ty}}$ (Table~\ref{tab:three}), which is empirical support only.
 
 \begin{proof}[Proof of Proposition~\ref{prop:stable}]
-By scale invariance $\hat\theta_G=g(M_T-\bar Y\bar Y^\top)$ with $M_T=\frac1T\sum_tW_tZ_tZ_t^\top$, and
-$\bar Y\bar Y^\top=O_p(T^{-1})$. Write $M_T-\Sigma=\frac1T\sum_t[W_tD_t+(W_t-\E W)\Sigma_0]$ with
-$D_t=Z_tZ_t^\top-\Sigma_0$ and $\Sigma=\E W\,\Sigma_0$. Linearising and using $\tr(G\Sigma_0)=0$,
+With $Y_t=X_t-\mu=\sqrt{W_t}Z_t$, scale invariance gives $\hat\theta_G=g(M_T-\bar Y\bar Y^\top)$ with
+$M_T=\frac1T\sum_tW_tZ_tZ_t^\top$ (the factor $T/(T-1)$ drops out), and $\bar Y\bar Y^\top=O_p(T^{-1})$ because
+$\E\|Y\|^2<\infty$ for $\alpha>1$. Write $M_T-\Sigma=\frac1T\sum_t[W_tD_t+(W_t-\E W)\Sigma_0]$ with
+$D_t=Z_tZ_t^\top-\Sigma_0$ and $\Sigma=\E W\,\Sigma_0$. Since $g$ is smooth near the positive definite $\Sigma$,
+linearising and using $\tr(G\Sigma_0)=0$,
 \[
-\hat\theta_G-\theta=\frac1T\sum_tW_t\eta_t+O_p(\|M_T-\Sigma\|^2)+O_p(T^{-1}),\qquad\eta_t=\tr(GD_t),
+\hat\theta_G-\theta_G=\frac1T\sum_tW_t\eta_t+O_p(\|M_T-\Sigma\|^2)+O_p(T^{-1}),\qquad\eta_t=\tr(GD_t),
 \]
-where $\eta_t$ is independent of $W_t$, has mean zero and all moments, and is non-degenerate when $|\rho|<1$. By
-Breiman's lemma, $P(W\eta>x)\sim\E[\eta_+^\alpha]P(W>x)$ and $P(W\eta<-x)\sim\E[\eta_-^\alpha]P(W>x)$, so
-$W_t\eta_t$ is regularly varying with index $\alpha$ in both tails. (a) For $1<\alpha<2$ the generalised central
-limit theorem \citep[Ch.~XVII]{feller1971} gives $a_T^{-1}\sum_tW_t\eta_t\to\mathcal S_\alpha$ with
-$a_T\propto T^{1/\alpha}$ and skewness $(\E\eta_+^\alpha-\E\eta_-^\alpha)/(\E\eta_+^\alpha+\E\eta_-^\alpha)$. The same
-argument entrywise gives $\|M_T-\Sigma\|=O_p(a_T/T)$, so the remainders are $o_p(a_T/T)$. (b) For $\alpha=2$ the
-truncated second moment of $W\eta$ grows like $\log x$, so $W\eta$ is in the domain of attraction of the normal
-law with $a_T\asymp\sqrt{T\log T}$.
+where $\eta_t$ is independent of $W_t$, has mean zero and all moments, and is non-degenerate when $|\rho|<1$
+($\Var\eta=2\tr(G\Sigma_0G\Sigma_0)=\theta_G^2(1-\rho^2)/(\E W)^2$ by Lemma~\ref{lem:g}). By Breiman's lemma \citep{breiman1965}, which
+applies because $\E|\eta|^{\alpha+\epsilon}<\infty$, $P(W\eta>x)\sim\E[\eta_+^\alpha]P(W>x)$ and
+$P(W\eta<-x)\sim\E[\eta_-^\alpha]P(W>x)$, so $W_t\eta_t$ is regularly varying with index $\alpha$ in both tails and
+has mean zero. (a) For $1<\alpha<2$ the generalised central limit theorem \citep[Ch.~XVII]{feller1971} gives
+$a_T^{-1}\sum_tW_t\eta_t\to\mathcal S_\alpha$, a non-degenerate stable law, with $a_T\sim CT^{1/\alpha}$ (no slowly
+varying factor, since $P(W>x)\sim cx^{-\alpha}$) and skewness
+$(\E\eta_+^\alpha-\E\eta_-^\alpha)/(\E\eta_+^\alpha+\E\eta_-^\alpha)$. Each entry of $W_tD_t$ and $W_t-\E W$ is
+regularly varying with index $\alpha$ or has a lighter tail, so the same argument entrywise gives
+$\|M_T-\Sigma\|=O_p(a_T/T)$. Since $a_T/T\to0$ and $a_T\to\infty$, the remainders $O_p((a_T/T)^2)$ and $O_p(T^{-1})$
+are $o_p(a_T/T)$. (b) For $\alpha=2$ the truncated second moment $\E[(W\eta)^2\mathbf 1\{|W\eta|\le x\}]$ grows like
+$\log x$, a slowly varying function, so $W\eta$ is in the domain of attraction of the normal law
+\citep[Ch.~XVII]{feller1971} with $a_T\asymp\sqrt{T\log T}$; the same bound gives
+$\|M_T-\Sigma\|=O_p(\sqrt{\log T/T})$, so the remainders are again $o_p(a_T/T)$.
 \end{proof}
 
 % ---------------------------------------------------------------------------
@@ -466,12 +585,20 @@ law with $a_T\asymp\sqrt{T\log T}$.
 Acerbi, C. and Tasche, D. (2002). On the coherence of expected shortfall. \emph{Journal of Banking \& Finance},
 26(7), 1487--1503.
 
+\bibitem[Breiman(1965)]{breiman1965}
+Breiman, L. (1965). On some limit theorems similar to the arc-sin law. \emph{Theory of Probability and Its
+Applications}, 10(2), 323--331.
+
 \bibitem[Chen(2008)]{chen2008}
 Chen, S. X. (2008). Nonparametric estimation of expected shortfall. \emph{Journal of Financial Econometrics},
 6(1), 87--107.
 
 \bibitem[Feller(1971)]{feller1971}
 Feller, W. (1971). \emph{An Introduction to Probability Theory and Its Applications}, Vol.~II, 2nd ed. Wiley.
+
+\bibitem[Gin{\'e} et~al.(1997)]{gine1997}
+Gin{\'e}, E., G{\"o}tze, F. and Mason, D. M. (1997). When is the Student $t$-statistic asymptotically standard
+normal? \emph{Annals of Probability}, 25(3), 1514--1531.
 
 \bibitem[Logan et~al.(1973)]{logan1973}
 Logan, B. F., Mallows, C. L., Rice, S. O. and Shepp, L. A. (1973). Limit distributions of self-normalized sums.

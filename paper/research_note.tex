@@ -25,22 +25,26 @@
 \noindent
 Tail-risk methods (copula tail dependence, expected shortfall budgeting) are widely promoted in sell-side
 research as improvements over volatility- and correlation-based risk management. This note asks whether they
-carry information that volatility and correlation do not. Two tests are run on Chinese and global asset
-classes. \emph{Test 1} compares tail-dependence statistics with a Gaussian-copula null that matches the
-observed correlation matrix in every estimation block. Single-parameter Clayton/Gumbel coefficients, the
-quantities used in practice, are statistically indistinguishable from this null: their rank correlation with
-the ordinary correlation is 0.94 in the data and 0.94 under the null. Models with a separate tail parameter
+carry information that volatility and correlation do not. Two tests are run on Chinese and global asset classes. \emph{Test 1} compares tail-dependence statistics with a Gaussian-copula null that matches the
+observed normal-score correlation matrix in every estimation block. In a six-asset weekly panel, the
+cross-sectional ranking of single-parameter Clayton coefficients, the kind of quantity used in practice, is
+largely explained by correlation: their rank correlation with the normal-score correlation is 0.94 in the
+data and 0.94 under the null. Their mean level nevertheless exhibits a modest but statistically significant
+excess over the correlation-matched Gaussian null (0.096 against 0.082, simulated $p=0.015$). Models with a
+separate tail parameter
 do detect dependence beyond correlation in a six-asset weekly panel (31 of 105 Student-$t$ versus Gaussian
-tests reject at 5\%, against 5.7 expected under the matched null), concentrated in risky-asset pairs and in the
+tests reject at nominal 5\%, against 5.7 expected under the matched null), concentrated in risky-asset pairs and in the
 lower tail; between Chinese stocks and government bonds the evidence is weak and has no downside asymmetry.
 \emph{Test 2} decomposes tail risk parity into its two ingredients: replacing volatility by expected
-shortfall, and conditioning on GARCH volatility forecasts. Replacing volatility by ES adds 0.00--0.04 to the
-excess Sharpe ratio, never significantly. Conditioning adds about 0.11 before costs, but raises annual
-one-way turnover from 15\% to 95\%, and the gain is gone at 25 basis points per unit traded. A preliminary
-section shows that the Acerbi--Szekely $Z_2$ threshold of $-0.70$, calibrated for 250 observations, is
-uninformative in long backtests, and replaces it with a self-normalised test with a wild-bootstrap $p$-value.
-Within the markets and sample studied, the incremental value of these tail-risk methods over tracking current
-volatility and correlation is small.
+shortfall, and conditioning on GARCH volatility forecasts. Replacing volatility by ES changes the excess
+Sharpe ratio by 0.00 to $+0.04$, never significantly (a statement about realised performance, not about ES
+budgeting's risk-allocation objective). Conditioning raises the point estimate by about 0.11 before costs,
+with a bootstrap interval that includes zero, but raises annual one-way turnover from 15\% to 95\%; the point
+gain is gone at 25 basis points per unit traded. A preliminary section shows by simulation that the
+Acerbi--Szekely $Z_2$ threshold of $-0.70$, calibrated for 250 observations, is uninformative in long
+backtests, and uses a self-normalised statistic instead. Within the markets, sample and implementation
+studied, the measurable incremental value of these tail-risk methods over current volatility and correlation
+is small.
 \end{abstract}
 
 % ---------------------------------------------------------------------------
@@ -105,37 +109,51 @@ with the \citet{kupiec1995} unconditional-coverage test and the \citet{christoff
 and the 97.5\% ES with the $Z_2$ statistic of \citet{acerbi2014}.
 
 \paragraph{The $Z_2$ test needs a null distribution, not a fixed threshold.}
-Let $X_t$ be the return, $\mathrm{VaR}_t$ and $\mathrm{ES}_t$ the forecasts at level $\alpha$ (both positive
-numbers), and $I_t = \1\{X_t < -\mathrm{VaR}_t\}$. Acerbi and Szekely define
+Let $X_t$ be the return and $\mathrm{VaR}_t$, $\mathrm{ES}_t$ the one-step forecasts (both positive numbers) for the
+same tail probability $\alpha$; here $\alpha=0.025$, i.e.\ the 97.5\% ES, so $\alpha$ is the tail probability, not
+the confidence level. Let $I_t = \1\{X_t < -\mathrm{VaR}_t\}$. Acerbi and Szekely define
 \begin{equation}
 Z_2 = \frac{1}{T\alpha}\sum_{t=1}^{T}\frac{X_t I_t}{\mathrm{ES}_t} + 1 .
 \end{equation}
-Write $Y_t = X_t I_t/\mathrm{ES}_t + \alpha$, so $Z_2 = \sum_t Y_t/(T\alpha)$. If both forecasts are correct,
-$\E_{t-1}[X_t I_t] = -\alpha\,\mathrm{ES}_t$, hence $\E_{t-1}[Y_t]=0$: $\{Y_t\}$ is a martingale-difference
-sequence, whatever the volatility dynamics. Acerbi and Szekely report $-0.70$ as an approximate 5\% critical
-value, obtained by simulation with $T=250$. The null standard deviation of $Z_2$ shrinks like
-$1/\sqrt{T\alpha}$, so in a backtest of $T\approx 5{,}000$ days a fixed $-0.70$ corresponds to a far smaller
-test size and much lower power. I therefore use the self-normalised statistic
+Write $Y_t = X_t I_t/\mathrm{ES}_t + \alpha$, so $Z_2 = \sum_t Y_t/(T\alpha)$. If the conditional distribution of $X_t$ given $\mathcal F_{t-1}$ is continuous
+and both forecasts are correct, then $P_{t-1}(I_t=1)=\alpha$ and $\E_{t-1}[X_t I_t] = -\alpha\,\mathrm{ES}_t$, hence
+$\E_{t-1}[Y_t]=0$: $\{Y_t\}$ is a martingale-difference sequence, whatever the volatility dynamics. Acerbi and
+Szekely report $-0.70$ as an approximate 5\% critical value, obtained by simulation with $T=250$. With
+$\alpha$ fixed and $T^{-1}\sum_t\E_{t-1}[Y_t^2]$ converging to a finite positive constant (of order $\alpha$),
+the null standard deviation of $Z_2$ shrinks like $1/\sqrt{T\alpha}$, so in a backtest of $T\approx 5{,}000$ days
+a fixed $-0.70$ corresponds to a far smaller test size and much lower power. I therefore use the
+self-normalised statistic
 \begin{equation}
-S = \frac{\sum_t Y_t}{\sqrt{\sum_t Y_t^2}} \xrightarrow{d} N(0,1)\quad\text{under } H_0,
+S = \frac{\sum_t Y_t}{\sqrt{\sum_t Y_t^2}} .
 \end{equation}
-which follows from the martingale central limit theorem \citep{hallheyde1980}. A finite-sample $p$-value is
-obtained by a wild bootstrap: $S^{*} = \sum_t Y_t\varepsilon_t/\sqrt{\sum_t Y_t^2}$ with independent
-Rademacher $\varepsilon_t$ \citep{wu1986,mammen1993}. The test is one-sided: a significantly negative $S$
-means the ES is too small or VaR violations are too frequent. A related cumulative-violation approach is
-\citet{duescanciano2017}.
+The martingale-difference property alone does not give a normal limit. If, in addition,
+\[
+\text{(i) }\frac1T\sum_t\E_{t-1}[Y_t^2]\xrightarrow{p}v>0,\qquad
+\text{(ii) }\frac1T\sum_t\big(Y_t^2-\E_{t-1}[Y_t^2]\big)\xrightarrow{p}0,
+\]
+and (iii) the conditional Lindeberg condition holds,
+then the martingale central limit theorem \citep[Ch.~3]{hallheyde1980} and Slutsky's theorem give
+$S\to N(0,1)$ under $H_0$. Conditions (i)--(iii) hold, for example, if $\{Y_t\}$ is strictly stationary and
+ergodic with $0<\E Y_t^2<\infty$ (as when the forecasts are fixed functions of a finite window of past returns
+and the returns are stationary and ergodic); we do not verify them for each forecaster. A $p$-value can also be approximated by a
+wild bootstrap: $S^{*} = \sum_t Y_t\varepsilon_t/\sqrt{\sum_t Y_t^2}$ with independent Rademacher $\varepsilon_t$
+\citep{wu1986,mammen1993}. This bootstrap is an approximation: we have no proof of its validity for general volatility models or small
+samples, and have not simulated its size. The test is
+one-sided: a significantly negative $S$ means that realised tail losses are too large relative to the
+forecasts, through VaR violations that are too frequent, ES that is too small, or both; the test does not
+identify which forecast is wrong. A related cumulative-violation approach is \citet{duescanciano2017}.
 
 \paragraph{Monte Carlo check.}
 Table~\ref{tab:z2mc} simulates a GARCH(1,1) with standardised $t_5$ innovations
-($\omega=0.02$, $\alpha=0.08$, $\beta=0.90$, returns in percent) and evaluates three forecasts of the 97.5\%
+(intercept 0.02, ARCH coefficient 0.08, GARCH coefficient 0.90, returns in percent) and evaluates three forecasts of the 97.5\%
 ES: the true conditional VaR and ES; a Gaussian tail with the true volatility, which understates ES by 14\%
 while VaR is only 1.6\% too low; and the true forecasts scaled by 0.85. With $T=250$ the rule $Z_2<-0.70$
 rejects the correct model in 5.3\% of samples, as designed. With $T=5{,}000$ it never rejects the correct
-model, never detects the Gaussian tail, and detects the 15\% scaling in only 37\% of samples. The test on $S$
-has size 4.3\% at $T=5{,}000$ and power of 62\% and 100\% against the two misspecifications. At $T=250$
-the asymptotic test is conservative (size 1.7\%; a year contains only about six 97.5\% violations), and
-the wild-bootstrap $p$-value should be used. In the long backtests below, asymptotic and bootstrap $p$-values
-agree to within 0.03.
+model, never detects the Gaussian tail, and detects the 15\% scaling in only 37\% of samples. In this DGP the
+asymptotic test on $S$ has rejection rate 4.3\% under the correct model at $T=5{,}000$ and 61.5\% and 100\%
+against the two misspecifications. At $T=250$ the asymptotic test is conservative (1.7\%; a year contains only
+about six 97.5\% violations). Table~\ref{tab:z2mc} evaluates the asymptotic test only, not the wild bootstrap. In the long
+backtests below, asymptotic and bootstrap $p$-values agree to within 0.03.
 
 \input{tables/tab_z2mc.tex}
 
@@ -188,17 +206,25 @@ that is separate from the one for overall dependence. Two are used.
 \emph{Student-$t$ versus Gaussian copula.} The $t$ copula has correlation $\rho$ and degrees of freedom $\nu$;
 its tail dependence $\lambda = 2\,t_{\nu+1}\!\left(-\sqrt{(\nu+1)(1-\rho)/(1+\rho)}\right)$ vanishes as
 $\nu\to\infty$, where it becomes Gaussian \citep{demarta2005}. With the same $\rho$, a finite $\nu$ means extremes
-occur together more often than the Gaussian copula implies. The likelihood-ratio statistic for $H_0:\nu=\infty$
-lies on the boundary of the parameter space, so its null distribution is
-$\tfrac12\chi^2_0+\tfrac12\chi^2_1$ and $p=\tfrac12 P(\chi^2_1\ge \mathrm{LR})$.
+occur together more often than the Gaussian copula implies. Parametrised by $\eta=1/\nu\ge0$, the null
+$H_0:\eta=0$ lies on the boundary of the parameter space. For a fully parametric likelihood with a regular
+interior-type expansion at $\eta=0$, the LR statistic would have the boundary limit
+$\tfrac12\chi^2_0+\tfrac12\chi^2_1$, giving $p=\tfrac12 P(\chi^2_1\ge \mathrm{LR})$. Here the margins are replaced by
+rank-based pseudo-observations, for which the pseudo-likelihood-ratio statistic need not have this limit, and
+we have not verified the regularity conditions. These $p$-values are therefore nominal asymptotic
+calibrations; the panel analysis below relies on a simulated null distribution instead, and a separate
+simulation shows that the nominal test is mildly oversized for strongly correlated pairs.
 
 \emph{Symmetrised Joe--Clayton (SJC) copula} \citep{patton2006}. Its two parameters are the lower and upper
 tail-dependence coefficients $\tau_L,\tau_U$, so $H_0:\tau_L=\tau_U$ is a one-restriction likelihood-ratio
 test of tail asymmetry.
 
-For the stock--bond pair, the $t$ test is run in each calendar year (non-overlapping windows, so rejections
-can be counted with a binomial test). It rejects Gaussianity at 5\% in 4 of 23 years against 1.15 expected
-(binomial $p=0.026$), and in 7 of 22 years after scaling returns by trailing 60-day volatility ($p=10^{-4}$).
+For the stock--bond pair, the $t$ test is run in each calendar year. Non-overlapping windows avoid reusing
+observations, but they do not make the yearly tests independent (volatility regimes and dependence persist
+across years), and the nominal size of each test is itself approximate. The binomial $p$-values below are
+therefore approximations under independence and correct nominal size, not exact $p$-values. The test rejects
+Gaussianity at nominal 5\% in 4 of 23 years against 1.15 expected (binomial $p=0.026$), and in 7 of 22 years
+after scaling returns by trailing 60-day volatility ($p=10^{-4}$).
 The implied tail dependence is small (median 0.2\% over rolling 250-day windows). The direction is symmetric:
 both assets fall into their worst 10\% on the same day 57 times and into their best 10\% 55 times, against
 47.5 expected under the Gaussian copula. The SJC test finds no downside asymmetry (pooled $p=0.79$ over the
@@ -220,7 +246,11 @@ six-dimensional Gaussian copula whose correlation matrix equals the block's norm
 It therefore reproduces the cross-sectional correlation structure and its variation across blocks, and has no
 tail dependence. Data of the same length are simulated, every statistic is recomputed exactly as for the
 observed data, and the procedure is repeated 200 times. Each summary statistic is compared with its simulated
-null distribution, with one-sided $p$-values $(1+\#\{s^*\ge s\})/(1+200)$.
+null distribution, with one-sided $p$-values $(1+\#\{s^*\ge s\})/(1+200)$. This handles the cross-sectional
+dependence created by shared assets. The simulated weekly observations are independent over time, however, so
+the null does not reproduce serial dependence, dynamic volatility or other time-series structure within a
+block; the volatility-scaled version mitigates, but need not remove, the effect of common volatility regimes.
+The simulated $p$-values are relative to this specified null model.
 
 \input{tables/tab_panel.tex}
 
@@ -235,10 +265,13 @@ panels: null distributions (grey) of three summary statistics and the observed v
 
 Table~\ref{tab:panel} and Figure~\ref{fig:panel} give two clear answers.
 
-\emph{The Clayton coefficient carries no information beyond correlation.} Its rank correlation with $\rho$ is
-0.94 in the data and 0.94 under the null; the mean $\hat\lambda_L$ is only slightly higher than under the null
-(0.096 versus 0.082). Whatever tail dependence exists, the statistic used by the sell-side rules is almost
-entirely a monotone function of correlation.
+\emph{The cross-sectional ranking of Clayton coefficients is largely explained by correlation.} Here $\rho$ is
+the normal-score correlation. The Spearman correlation between $\hat\lambda_L$ and $\rho$ is 0.94 in the data and
+0.94 under the null ($p=0.512$). Their mean level nevertheless exhibits a modest but statistically significant
+excess over the correlation-matched Gaussian null (0.096 against 0.082, $p=0.015$; 0.094 against 0.079, $p=0.020$
+after volatility scaling). Which pairs have large Clayton coefficients is thus almost entirely determined by
+correlation, but the coefficients are not wholly uninformative about the tail. This panel evidence concerns the
+Clayton coefficient only; the Gumbel coefficient was not tested in the panel.
 
 \emph{There is tail dependence beyond correlation, and it is stronger in the lower tail.} The $t$ test rejects in 31
 of 105 pair-blocks against 5.7 expected under the matched null ($p<0.01$). Joint lower-decile weeks exceed
@@ -249,10 +282,11 @@ across many pairs, including some involving government bonds. The lower-tail exc
 risky assets: S\&P 500--Brent (29 joint lower-decile weeks against 18 upper), gold--Brent (26 against 13) and
 CSI 300--S\&P 500 (26 against 16). Pairs involving government bonds show no lower-tail excess.
 
-So the answer to Test 1 depends on the statistic. Tail dependence beyond correlation is statistically
-detectable in weekly data, with a lower-tail excess among risky assets. It is not visible in the single-parameter coefficients used in
-practice, and between Chinese equities and bonds, the pair that most stock--bond warning rules target, it is
-small and symmetric.
+So the answer to Test 1 depends on the statistic. Relative to the specified null, tail dependence beyond
+correlation is statistically detectable in weekly data, with a lower-tail excess among risky assets. In the
+single-parameter Clayton coefficient it shows up only as a small shift in the average level, while the
+ranking across pairs mirrors correlation; and between Chinese equities and bonds, the pair that most
+stock--bond warning rules target, it is small and symmetric.
 
 % ---------------------------------------------------------------------------
 \section{Test 2: does ES risk budgeting add value?}
@@ -261,19 +295,30 @@ small and symmetric.
 \subsection{Design}
 
 Risk parity chooses long-only weights $w$ so that each asset's contribution to a risk measure $R$ is equal.
-For a positively homogeneous $R$, the equal-risk-contribution portfolio is $w=y^*/\mathbf{1}'y^*$, with
+Suppose $R$ is convex, positively homogeneous of degree one, and strictly positive on the non-negative orthant
+excluding the origin, i.e.\ $R(y)>0$ for $y\ge0$, $y\neq0$. Then
 \begin{equation}
 y^* = \arg\min_{y>0}\; R(y) - \sum_{i=1}^{n} b_i\log y_i ,\qquad b_i = 1/n,
 \end{equation}
-a convex problem whenever $R$ is convex \citep{spinu2013,maillard2010}. For volatility,
-$R(y)=\tfrac12 y'\Sigma y$ (the quadratic form, which yields the same solution as $\sqrt{y'\Sigma y}$).
-For ES at level $q$ on scenarios $x_1,\dots,x_T$, the \citet{rockafellar2000} representation gives a linear
-program inside the objective:
+is a convex problem with a minimiser: positivity and homogeneity make $R$ grow linearly along rays, which
+dominates the logarithmic barrier, while the barrier keeps $y$ away from the boundary
+\citep{spinu2013,maillard2010}. (If $R(y)\le0$ for some $y>0$, the objective is unbounded below.) The first-order
+condition states that some subgradient $g\in\partial R(y^*)$ satisfies $y_i^*g_i=b_i>0$ for all $i$; when $R$ is
+differentiable these are the Euler contributions, which sum to $R(y^*)$ by homogeneity, and for non-differentiable
+$R$ they are subgradient-based contributions. The equal-risk-contribution portfolio is $w=y^*/\mathbf{1}'y^*$,
+since contribution shares are invariant to the scaling of $y$. For volatility I use $R(y)=\tfrac12 y'\Sigma y$
+with $\Sigma$ positive definite. This is homogeneous of degree two, and its first-order condition makes the
+variance contributions $y_i(\Sigma y)_i$ equal; volatility contributions are these divided by $\sqrt{y'\Sigma y}$,
+so the normalised weights are the same as with $\sqrt{y'\Sigma y}$. For ES at level $q$ on scenarios
+$x_1,\dots,x_T$, the \citet{rockafellar2000} representation gives a linear program inside the objective, with a
+free threshold $a$ and non-negative slacks $u$:
 \begin{equation}
-R(y) = \min_{a,\;u\ge 0}\; a + \frac{1}{(1-q)T}\sum_{t=1}^{T}u_t \quad\text{s.t.}\quad u_t\ge -x_t'y - a .
+R(y) = \min_{a\in\mathbb R,\;u\in\mathbb R_+^T}\; a + \frac{1}{(1-q)T}\sum_{t=1}^{T}u_t \quad\text{s.t.}\quad u_t\ge -x_t'y - a .
 \end{equation}
-This formulation keeps all ES contributions positive and equal at the optimum even when a hedge asset has a
-negative contribution at equal weights, a case where fixed-point iterations fail \citep{mausser2018}.
+Scenario ES is convex and positively homogeneous; the positivity condition holds when every non-zero long-only
+portfolio has positive scenario ES, which I assume rather than check window by window. Under these conditions the formulation yields positive,
+equal (subgradient) ES contributions at the optimum even when a hedge asset has a negative contribution at
+equal weights, a case where fixed-point iterations can fail \citep{mausser2018}.
 
 Four strategies form a $2\times 2$ design:
 
@@ -320,19 +365,24 @@ Table~\ref{tab:trp} and Figure~\ref{fig:costs} summarise the backtest from July 
 All figures below refer to monthly rebalancing with buy-and-hold; daily rebalancing gives the same
 conclusions with higher turnover.
 
-\emph{Replacing volatility by ES adds almost nothing.} Holding the scenarios fixed, the ES budget improves
-the excess Sharpe ratio by 0.04 with unconditional scenarios and by 0.02 with conditional scenarios before
-costs. Neither difference is significant (bootstrap 95\% intervals $[-0.02,0.11]$ and $[-0.06,0.09]$). Because ES and
-volatility budgets have almost identical turnover, these differences hardly change with costs.
+\emph{Replacing volatility by ES adds little to the Sharpe ratio.} Holding the scenarios fixed, the ES budget
+raises the excess Sharpe ratio by 0.04 with unconditional scenarios and by 0.02 with conditional scenarios
+before costs. Neither difference is significant (bootstrap 95\% intervals $[-0.02,0.11]$ and $[-0.06,0.09]$).
+Because ES and volatility budgets have almost identical turnover, these differences hardly change with costs.
+The direct objective of tail risk parity is to balance tail-risk contributions, not to maximise the Sharpe
+ratio. The absence of a significant Sharpe-ratio improvement does not imply that ES budgeting fails to achieve
+its intended risk-allocation objective; our comparison concerns realised performance under the specified
+estimation and execution rules.
 
-\emph{Conditioning on GARCH volatility is where the gross gain comes from, and costs remove it.}
-Conditional RP improves on RP by 0.11 before costs (interval $[-0.07,0.30]$), almost the whole gain of conditional TRP
-(0.13). But conditioning raises annual one-way turnover from 15\% to 95\% under monthly buy-and-hold, and
-from 53\% to 136\% under daily rebalancing. At 10~bp the gain falls to about 0.07, at 25~bp it is zero, and
-at 50~bp conditional strategies are about 0.12 \emph{worse} than plain RP. The conclusion is the same under
+\emph{Conditioning on GARCH volatility accounts for most of the gross point gain, and costs remove it.}
+Conditional RP improves on RP by 0.11 before costs, almost the whole point gain of conditional TRP (0.13). Both
+are in-sample point estimates whose block-bootstrap intervals include zero ($[-0.07,0.30]$ and $[-0.08,0.33]$),
+so neither is a confirmed improvement. But conditioning raises annual one-way turnover from 15\% to 95\% under monthly buy-and-hold, and
+from 53\% to 136\% under daily rebalancing. At 10~bp the point gain falls to about 0.07, at 25~bp it is zero, and
+at 50~bp conditional strategies are about 0.12 \emph{worse} than plain RP (again with intervals that include zero). The conclusion is the same under
 both execution rules; buy-and-hold has lower turnover and slightly higher net Sharpe ratios throughout.
 
-Two further observations from the replication support this reading. In 2007--2012, the original
+Two further observations from the replication are in line with this reading. In 2007--2012, the original
 AllianceBernstein sample, TRP is slightly worse than RP in these data; the gross gains come from after 2013.
 With a 99\% ES level, historical TRP deteriorates (only five tail observations in a 500-day window).
 
@@ -347,14 +397,21 @@ periods without a 2008-type crisis may differ.
 times. Tail dependence between Chinese and Western assets may be understated.
 \item \textbf{Power.} Blocks of about 150 weekly observations contain roughly 15 decile exceedances per asset.
 Weak tail dependence, for example in the stock--bond pair, may go undetected. The panel null controls the
-size of the tests, not their power.
+size of the tests relative to its own assumptions, not their power.
+\item \textbf{Calibration of the dependence tests.} The panel null is Gaussian-copula with temporally
+independent weeks; it does not reproduce serial dependence or dynamic volatility within blocks. The yearly
+binomial counts for the stock--bond pair treat the yearly tests as independent with correct nominal size,
+which is an approximation, and the $t$-versus-Gaussian $p$-values use a nominal boundary $\chi^2$ calibration
+that has not been verified for pseudo-observations.
 \item \textbf{Scope of the methods.} Only return-based ES is tested. The option-implied ES used in the
 original tail-risk-parity proposal requires option data that do not exist for most Chinese assets. Static
 copulas are fitted per window; dynamic copulas \citep{patton2006} and regime-dependent models are not
 examined.
 \item \textbf{Costs and performance measure.} Costs are a constant number of basis points per unit traded, with
 no market impact and no differences between instruments. The excess Sharpe ratio is the primary criterion;
-the replication also reports tail Sharpe ratios and drawdowns, which lead to the same ranking.
+the replication also reports tail Sharpe ratios and drawdowns, which lead to the same ranking. The
+comparison does not evaluate how well each strategy achieves its own risk-allocation target, which for ES
+budgeting is the balance of tail-risk contributions.
 \item \textbf{Free data.} Index and ETF series come from free sources and were cross-checked (for example, two
 ETF sources agree to within 0.08\% per day), but they are not vendor-grade.
 \end{itemize}
@@ -362,13 +419,17 @@ ETF sources agree to within 0.08\% per day), but they are not vendor-grade.
 % ---------------------------------------------------------------------------
 \section{Conclusion}
 
-Across the tests in this note, the information that changes risk forecasts and allocation outcomes is current
-volatility and correlation. Single-parameter tail-dependence coefficients reproduce correlation almost
-exactly. Tail dependence beyond correlation exists among risky assets but is invisible to the statistics used
-in practice. Expected-shortfall budgeting adds little to volatility budgeting, and the part of tail risk parity
-that does help before costs, conditioning on GARCH volatility, is consumed by its own turnover at realistic
-costs. In long ES backtests the commonly used $Z_2$ threshold is uninformative and should be replaced by a
-test with a proper null distribution. A practical implication is that tail-risk tools should be benchmarked
+Across the tests in this note, the information that changes risk forecasts and allocation outcomes is mainly
+current volatility and correlation. The cross-sectional ranking of single-parameter Clayton coefficients is
+largely explained by correlation, although their mean level shows a modest, statistically significant excess
+over the correlation-matched null. Relative to that null, tail dependence beyond correlation is detectable
+among risky assets, mainly through models with a separate tail parameter. Expected-shortfall budgeting shows no
+statistically significant Sharpe-ratio improvement over volatility budgeting in this sample and
+implementation, which is a statement about realised performance rather than about its risk-allocation
+objective; the point gain from conditioning on GARCH volatility is not statistically significant and is
+consumed by its own turnover at the cost levels considered. In long ES backtests the fixed $Z_2$ threshold of
+$-0.70$ is uninformative in the simulation design considered, and a test calibrated to the sample length is
+preferable. A practical implication is that tail-risk tools should be benchmarked
 against correlation-matched nulls and volatility-conditioned alternatives, net of costs, before they are
 credited with information of their own.
 

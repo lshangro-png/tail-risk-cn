@@ -11,15 +11,15 @@
 
 ## Research note
 
-[`paper/research_note.pdf`](paper/research_note.pdf)（英文，10 页）：*Do Tail-Risk Models Add Value Beyond Volatility and Correlation? Evidence from Multi-Asset Markets*。
+[`paper/research_note.pdf`](paper/research_note.pdf)（英文，11 页）：*Do Tail-Risk Models Add Value Beyond Volatility and Correlation? Evidence from Multi-Asset Markets*。
 把两条最强的研究线合并成一个问题：尾部风险方法能否在当前波动率和相关性之外提供增量信息。
-检验一是相关强度匹配的高斯 Copula 零假设下的尾部依赖（含新增的 6 资产周度面板），检验二是尾部风险平价的分解（ES 与 GARCH 条件化各自的贡献，计入实际换手与交易成本）。
+检验一是相关强度匹配的高斯 Copula 零假设下的尾部依赖（含新增的 6 资产周度面板）：Clayton 系数的横截面排序主要由普通相关决定，但其均值相对匹配相关的高斯零假设有小幅、统计显著的超出；有独立尾部参数的模型能检测到超出相关的尾部依赖。检验二是尾部风险平价的分解（ES 与 GARCH 条件化各自的贡献，计入实际换手与交易成本）：在所研究的样本与执行规则下，ES 预算相对波动率预算没有统计显著的夏普改善（这不等于 ES 预算未达成其平衡尾部风险贡献的目标）；GARCH 条件化约 0.11 的夏普改善是点估计，置信区间包含零，计入交易成本后消失。
 中文译本：[`paper/research_note_zh.pdf`](paper/research_note_zh.pdf)（《尾部风险模型能否提供波动率与相关性之外的信息？》，用 xelatex 编译）。
 数字与图表（中英文两套）由 [`paper/research_note.ipynb`](paper/research_note.ipynb) 从数据库生成。这是研究笔记，未经同行评审。
 
-[`paper/estimation_note.pdf`](paper/estimation_note.pdf)（英文，10 页）：*Structural Estimation under Distributional Misspecification: Finite-Sample and Asymptotic Properties of Relative Tail-Risk Estimators*。
-由 09 篇引出：决策只依赖 ES 的相对大小，椭圆分布下 ES 之比只取决于协方差的形状，所以错设的分布仍可能无偏地估计它。
-比较样本协方差插件、Tyler 形状估计量与历史法三种 ES 比值估计量的一致性、渐近分布（含四阶矩不存在时的稳定极限）与有限样本表现，并说明椭圆结构不成立时的后果。
+[`paper/estimation_note.pdf`](paper/estimation_note.pdf)（英文，12 页）：*Structural Estimation under Distributional Misspecification: Finite-Sample and Asymptotic Properties of Relative Tail-Risk Estimators*。
+由 09 篇引出：min ES 的解对目标的严格递增变换不变，ES 风险贡献份额对共同正比例缩放不变；零均值椭圆分布下 ES 之比只取决于散布矩阵的形状，高斯插件的总体尺度误差在比值中抵消，所以即使径向分布设定错误，比值估计仍可相合（有限样本偏差小是模拟结果，并非证明的严格无偏）。
+比较样本协方差插件、Tyler 形状估计量与历史法三种 ES 比值估计量的概率极限、渐近分布（含四阶矩不存在时的稳定极限；Tyler 的渐近理论限于已知中心，样本均值中心化只有启发式论证）与有限样本表现，并在一个非椭圆的崩盘混合例子中说明椭圆结构不成立时的后果。
 正文逐条标明哪些结论引自文献、哪些是本文推导、哪些只是模拟证据。图表由 [`paper/estimation_note.ipynb`](paper/estimation_note.ipynb) 从 09 篇的缓存结果生成；理论附注的中文版见 09 篇目录。
 
 ## 研究进度
@@ -32,7 +32,7 @@
 | [`studies/04_cib_single_asset_warning/`](studies/04_cib_single_asset_warning/) | 兴业（2025）单资产尾部预警 | ✅ | **大部分可复现；效果几乎都来自单次危机；黄金信号有前视** |
 | [`studies/05_tail_hierarchical_allocation/`](studies/05_tail_hierarchical_allocation/) | 基于尾部相关的分层聚类配置（源自整理稿记载的东北证券方法，未取得原文） | ✅ | **尾部相关在聚类、合成、配置上都无增量** |
 | [`studies/06_gtja_kde_simulation/`](studies/06_gtja_kde_simulation/) | 国泰君安（2018）尾部风险最小化配置（KDE + Cholesky 模拟） | ✅ | **2006–2017 基本复现；递推式有缺陷但影响小；发表后明显变差** |
-| [`studies/07_tail_risk_parity/`](studies/07_tail_risk_parity/) | 尾部风险平价（历史 / GARCH 条件 ETL） | ✅ | **略优于风险平价但不显著；改进来自波动率调整而非 ES，且计入 25bp 以上交易成本后消失** |
+| [`studies/07_tail_risk_parity/`](studies/07_tail_risk_parity/) | 尾部风险平价（历史 / GARCH 条件 ETL） | ✅ | **夏普点估计略优于风险平价但不显著；点估计改进主要来自波动率调整而非 ES，且计入 25bp 以上交易成本后消失（未评价 ES 预算是否达成其风险分配目标）** |
 | [`studies/08_lee_factor_crowding/`](studies/08_lee_factor_crowding/) | Lee（2025）因子拥挤度与尾部风险（美股 8 因子） | ✅ | **统计结果可复现；「拥挤预示崩盘」来自时间错位与阈值失效，控制波动率后无预测力** |
 | [`studies/09_estimation_vs_decision/`](studies/09_estimation_vs_decision/) | 估计精度与决策质量：真实分布已知的模拟 + 07 篇真实数据检验（由 01、07 篇引出，非复现） | ✅ | **更准的风险估计不一定带来更好的决策：决定决策的是改变组合排序的「形状」误差；ES 平价比 min ES 需要约 2 倍的数据；条件化的净收益在 10–15bp 成本时归零，保守的部分调整比更准的估计更有用；在 07 篇的真实数据上，部分调整（换手 95%→25%）在 10bp 以上的成本下夏普最高** |
 
@@ -84,7 +84,8 @@ jupyter notebook
    要检验上下尾是否不对称，应该在同一个模型里同时估计两尾（SJC，`asymmetry_test`），
    而不是像中金那样用 Clayton、Gumbel 各估各的。尾部相关的**水平**仍混有普通相关，要和同等相关强度的高斯基准对照
    （`gaussian_tau_baseline`）。在 10 只 ETF 上，Clayton λ_L 与相关系数的秩相关约 0.98，
-   用它代替相关系数做聚类、合成组合风险或配置，都没有带来增量（见 `studies/05`）。
+   用它代替相关系数做聚类、合成组合风险或配置，都没有带来增量（见 `studies/05`）。在 6 资产周度面板中，Clayton λ_L 的横截面排序同样主要由相关决定，
+   但其均值相对匹配相关的高斯零假设有小幅、统计显著的超出（0.096 对 0.082，模拟 p = 0.015；见 research note）。
 3. **边缘分布只用窗口内的数据。** 全样本 PIT 有前视偏差，还会把波动率聚集误判成尾部相关。
 4. **判零口径要写清楚。** 点估计判零和 LR 检验判零的结论差别很大，两种都要报告。
 
