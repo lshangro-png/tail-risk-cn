@@ -347,7 +347,9 @@ $\sum_i|w_{i,t}^{\text{target}}-w_{i,t^-}|$, where $w_{t^-}$ are the drifted hol
 $c\in\{0,10,25,50\}$ basis points per unit traded is deducted from that day's return. Annual one-way turnover
 is half the annualised amount traded. Differences in excess Sharpe ratios (risk-free rate 2\%) are assessed
 with a moving-block bootstrap (blocks of 20 days, 2{,}000 resamples; \citealp{kunsch1989}), which preserves
-volatility clustering; see \citet{ledoit2008} for the same problem with HAC inference.
+volatility clustering; see \citet{ledoit2008} for the same problem with HAC inference. Sharpe-ratio levels use
+the geometric annualised return and the bootstrapped differences the arithmetic mean return, so a reported
+difference can deviate slightly from the difference of the rounded levels.
 
 \subsection{Results}
 
