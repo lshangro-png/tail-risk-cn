@@ -34,7 +34,8 @@ unbiasedness). The note compares the sample-covariance plug-in, Tyler's shape es
 (probability limits, asymptotic distributions including a stable limit when fourth moments do not exist, finite-sample behaviour; Tyler's
 asymptotics are for a known centre, the sample-mean-centred case is only argued heuristically) and shows, for one non-elliptical crash
 mixture, what happens when the elliptical structure fails. It states which results are cited, which are derived, and which are simulation evidence only.
-Tables and figures are produced from study 09's cached results by [`paper/estimation_note.ipynb`](paper/estimation_note.ipynb).
+Chinese translation: [`paper/estimation_note_zh.pdf`](paper/estimation_note_zh.pdf) (compiled with xelatex). Tables and figures, in both
+languages, are produced from study 09's cached results by [`paper/estimation_note.ipynb`](paper/estimation_note.ipynb).
 
 ## Studies
 

@@ -20,7 +20,9 @@
 [`paper/estimation_note.pdf`](paper/estimation_note.pdf)（英文，12 页）：*Structural Estimation under Distributional Misspecification: Finite-Sample and Asymptotic Properties of Relative Tail-Risk Estimators*。
 由 09 篇引出：min ES 的解对目标的严格递增变换不变，ES 风险贡献份额对共同正比例缩放不变；零均值椭圆分布下 ES 之比只取决于散布矩阵的形状，高斯插件的总体尺度误差在比值中抵消，所以即使径向分布设定错误，比值估计仍可相合（有限样本偏差小是模拟结果，并非证明的严格无偏）。
 比较样本协方差插件、Tyler 形状估计量与历史法三种 ES 比值估计量的概率极限、渐近分布（含四阶矩不存在时的稳定极限；Tyler 的渐近理论限于已知中心，样本均值中心化只有启发式论证）与有限样本表现，并在一个非椭圆的崩盘混合例子中说明椭圆结构不成立时的后果。
-正文逐条标明哪些结论引自文献、哪些是本文推导、哪些只是模拟证据。图表由 [`paper/estimation_note.ipynb`](paper/estimation_note.ipynb) 从 09 篇的缓存结果生成；理论附注的中文版见 09 篇目录。
+正文逐条标明哪些结论引自文献、哪些是本文推导、哪些只是模拟证据。
+中文译本：[`paper/estimation_note_zh.pdf`](paper/estimation_note_zh.pdf)（《分布误设下的结构化估计：相对尾部风险估计量的有限样本与渐近性质》，用 xelatex 编译）。
+图表（中英文两套）由 [`paper/estimation_note.ipynb`](paper/estimation_note.ipynb) 从 09 篇的缓存结果生成；理论附注的中文版见 09 篇目录。
 
 ## 研究进度
 
